@@ -19,6 +19,8 @@ IMGS = json.load(open(os.path.join(ROOT, 'data', 'images.json'), encoding='utf-8
 CATS = [('stone', 'Stone'), ('wood', 'Wood'), ('other', 'Bronze, clay & more')]
 CAT_NAME = dict(CATS)
 HERO = 'flying'
+SITE_NAME = 'Myra Lehman, sculptor'
+ARTIST = 'Myra Lehman'
 SELECTED = ['heart-of-the-matter', 'union', 'mr-who', 'seeress', 'lapis', 'bronze-family',
             'emergence', 'whisper', 'luna-landing', 'torso-iii', 'cubic-ii', 'study-in-white']
 
@@ -29,6 +31,8 @@ for w in WORKS:
         m = IMGS[name]
         w['pics'].append({'name': name, 'w': m['w'], 'h': m['h']})
 BY_SLUG = {w['slug']: w for w in WORKS}
+# Fallback social image for pages without their own: the hero's first photo.
+DEFAULT_OG_PIC = BY_SLUG[HERO]['pics'][0]
 
 e = lambda s: escape(str(s), quote=True)
 
@@ -56,10 +60,11 @@ def details(w):
     return '<dl class="facts">' + ''.join(f'<div><dt>{k}</dt><dd>{e(v)}</dd></div>' for k, v in rows if v) + '</dl>'
 
 
-def page(r, title, body, *, active='', desc='', og_img=None, canonical='', extra_head='', scripts=''):
-    full = 'Myra Lehman, sculptor' if title is None else f'{title} | Myra Lehman, sculptor'
+def page(r, title, body, *, active='', desc='', og_pic=None, canonical='', extra_head='', scripts=''):
+    full = SITE_NAME if title is None else f'{title} | {SITE_NAME}'
     desc = desc or 'Stone, wood and bronze sculpture by Myra Lehman of Rye, New York. Original works and commissions.'
-    og = f'<meta property="og:image" content="{SITE_URL}{og_img}">' if og_img else ''
+    og_pic = og_pic or DEFAULT_OG_PIC
+    scale = min(1, 2000 / max(og_pic['w'], og_pic['h']))  # img/web/lg is 2000px on the long edge
     nav = ''.join(
         f'<a href="{r}{href}"{" aria-current=page" if active == key else ""}>{label}</a>'
         for key, href, label in [('works', 'gallery.html', 'Works'), ('about', 'resume.html', 'About'),
@@ -75,7 +80,12 @@ def page(r, title, body, *, active='', desc='', og_img=None, canonical='', extra
 <meta property="og:title" content="{e(full)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:type" content="website">
-{og}
+<meta property="og:url" content="{SITE_URL}{canonical}">
+<meta property="og:site_name" content="{e(SITE_NAME)}">
+<meta property="og:image" content="{SITE_URL}img/web/lg/{og_pic['name']}">
+<meta property="og:image:width" content="{round(og_pic['w'] * scale)}">
+<meta property="og:image:height" content="{round(og_pic['h'] * scale)}">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Marcellus&display=swap" rel="stylesheet">
@@ -174,8 +184,32 @@ def gallery_page(r, preset=''):
 <script type="application/json" id="works-data">{works_json(WORKS)}</script>'''
     title = 'Works' if not preset else f'{CAT_NAME[preset]} sculpture'
     canon = 'gallery.html' if not preset else f'gallery/{preset}.html'
-    return page(r, title, body, active='works', canonical=canon,
-                og_img=f'img/web/lg/{BY_SLUG[HERO]["pics"][0]["name"]}')
+    return page(r, title, body, active='works', canonical=canon)
+
+
+def dimensions_ld(dims):
+    """schema.org height/width/depth from an 'H"xW"xD"' string (inches); {} if it isn't exactly that shape."""
+    parts = [x.strip().rstrip('"') for x in dims.split('x')]
+    try:
+        vals = [float(x) for x in parts]
+    except ValueError:
+        return {}
+    if len(vals) != 3:
+        return {}
+    q = lambda v: {'@type': 'QuantitativeValue', 'value': int(v) if v.is_integer() else v, 'unitCode': 'INH'}
+    return dict(zip(['height', 'width', 'depth'], map(q, vals)))
+
+
+def artwork_ld(w):
+    url = f'{SITE_URL}works/{w["slug"]}.html'
+    ld = {'@context': 'https://schema.org', '@type': 'VisualArtwork', 'name': w['title'], 'url': url,
+          'image': [f'{SITE_URL}img/web/lg/{p["name"]}' for p in w['pics']], 'artform': 'Sculpture',
+          'creator': {'@type': 'Person', 'name': ARTIST}}
+    if w['material']:
+        ld['artMedium'] = w['material']
+    ld.update(dimensions_ld(w['dimensions']))
+    return ('<script type="application/ld+json">' +
+            json.dumps(ld, ensure_ascii=False).replace('</', '<\\/') + '</script>')
 
 
 def work_page(idx):
@@ -232,7 +266,7 @@ def work_page(idx):
     desc = f'{w["title"]}, {material_phrase(w["material"])} by Myra Lehman' + \
            (f', {w["dimensions"]}.' if w['dimensions'] else '.')
     return page(r, w['title'], body, active='works', desc=desc, canonical=f'works/{w["slug"]}.html',
-                og_img=f'img/web/lg/{p0["name"]}')
+                og_pic=p0, extra_head=artwork_ld(w))
 
 
 def index_page():
@@ -268,7 +302,7 @@ def index_page():
 </section>
 {preview_dialog()}
 <script type="application/json" id="works-data">{works_json([BY_SLUG[s] for s in SELECTED])}</script>'''
-    return page(r, None, body, canonical='', og_img=f'img/web/lg/{h["pics"][0]["name"]}',
+    return page(r, None, body, canonical='',
                 extra_head=f'<link rel="preload" as="image" href="img/web/lg/{h["pics"][0]["name"]}">')
 
 
