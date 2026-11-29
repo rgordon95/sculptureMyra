@@ -31,8 +31,8 @@ for w in WORKS:
         m = IMGS[name]
         w['pics'].append({'name': name, 'w': m['w'], 'h': m['h']})
 BY_SLUG = {w['slug']: w for w in WORKS}
-# Fallback social image for pages without their own: the hero's 2000px web copy (2000x1567).
-DEFAULT_OG_IMG = f"img/web/lg/{BY_SLUG[HERO]['pics'][0]['name']}"
+# Fallback social image for pages without their own: the hero's first photo.
+DEFAULT_OG_PIC = BY_SLUG[HERO]['pics'][0]
 
 e = lambda s: escape(str(s), quote=True)
 
@@ -60,10 +60,11 @@ def details(w):
     return '<dl class="facts">' + ''.join(f'<div><dt>{k}</dt><dd>{e(v)}</dd></div>' for k, v in rows if v) + '</dl>'
 
 
-def page(r, title, body, *, active='', desc='', og_img=None, canonical='', extra_head='', scripts=''):
+def page(r, title, body, *, active='', desc='', og_pic=None, canonical='', extra_head='', scripts=''):
     full = SITE_NAME if title is None else f'{title} | {SITE_NAME}'
     desc = desc or 'Stone, wood and bronze sculpture by Myra Lehman of Rye, New York. Original works and commissions.'
-    og_img = og_img or DEFAULT_OG_IMG
+    og_pic = og_pic or DEFAULT_OG_PIC
+    scale = min(1, 2000 / max(og_pic['w'], og_pic['h']))  # img/web/lg is 2000px on the long edge
     nav = ''.join(
         f'<a href="{r}{href}"{" aria-current=page" if active == key else ""}>{label}</a>'
         for key, href, label in [('works', 'gallery.html', 'Works'), ('about', 'resume.html', 'About'),
@@ -81,7 +82,9 @@ def page(r, title, body, *, active='', desc='', og_img=None, canonical='', extra
 <meta property="og:type" content="website">
 <meta property="og:url" content="{SITE_URL}{canonical}">
 <meta property="og:site_name" content="{e(SITE_NAME)}">
-<meta property="og:image" content="{SITE_URL}{og_img}">
+<meta property="og:image" content="{SITE_URL}img/web/lg/{og_pic['name']}">
+<meta property="og:image:width" content="{round(og_pic['w'] * scale)}">
+<meta property="og:image:height" content="{round(og_pic['h'] * scale)}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -181,8 +184,7 @@ def gallery_page(r, preset=''):
 <script type="application/json" id="works-data">{works_json(WORKS)}</script>'''
     title = 'Works' if not preset else f'{CAT_NAME[preset]} sculpture'
     canon = 'gallery.html' if not preset else f'gallery/{preset}.html'
-    return page(r, title, body, active='works', canonical=canon,
-                og_img=f'img/web/lg/{BY_SLUG[HERO]["pics"][0]["name"]}')
+    return page(r, title, body, active='works', canonical=canon)
 
 
 def dimensions_ld(dims):
@@ -264,7 +266,7 @@ def work_page(idx):
     desc = f'{w["title"]}, {material_phrase(w["material"])} by Myra Lehman' + \
            (f', {w["dimensions"]}.' if w['dimensions'] else '.')
     return page(r, w['title'], body, active='works', desc=desc, canonical=f'works/{w["slug"]}.html',
-                og_img=f'img/web/lg/{p0["name"]}', extra_head=artwork_ld(w))
+                og_pic=p0, extra_head=artwork_ld(w))
 
 
 def index_page():
@@ -300,7 +302,7 @@ def index_page():
 </section>
 {preview_dialog()}
 <script type="application/json" id="works-data">{works_json([BY_SLUG[s] for s in SELECTED])}</script>'''
-    return page(r, None, body, canonical='', og_img=f'img/web/lg/{h["pics"][0]["name"]}',
+    return page(r, None, body, canonical='',
                 extra_head=f'<link rel="preload" as="image" href="img/web/lg/{h["pics"][0]["name"]}">')
 
 
