@@ -165,7 +165,7 @@
       price.hidden = sel.value === '';
       if (w) {
         fig.innerHTML = '<div class="pic"><img src="' + src(w.pics[0][0], 'sm') + '" alt="' + esc(w.title) + '"></div>' +
-          '<figcaption>' + esc(w.title) + ', ' + esc(w.material.toLowerCase()) + '</figcaption>';
+          '<figcaption>' + esc(w.material ? w.title + ', ' + w.material.toLowerCase() : w.title) + '</figcaption>';
         fig.hidden = false;
       } else { fig.hidden = true; fig.innerHTML = ''; }
     };
