@@ -189,7 +189,6 @@ p { margin: 0 0 1em; }
 .contact-fig { margin: 28px 0 0; max-width: 360px; }
 .contact-fig .pic { display: grid; place-items: center; background: var(--ground-2); padding: 20px; }
 .contact-fig img { max-height: 340px; width: auto; }
-.direct { font-size: 0.98rem !important; }
 .form { display: grid; gap: 20px; max-width: 680px; }
 .field { display: grid; gap: 7px; min-width: 0; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
@@ -211,7 +210,7 @@ textarea { resize: vertical; }
 .foot-inner { max-width: var(--max); margin-inline: auto; padding: 40px var(--gutter) 24px; display: grid; grid-template-columns: 2fr 1fr 1.4fr; gap: 28px; }
 .foot-inner p { margin: 0 0 4px; color: var(--ink-2); }
 .foot-inner .mark { color: var(--ink); }
-.foot-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.foot-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; align-content: start; }
 .foot-links a { text-decoration: none; }
 .credit { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter) 32px; font-size: 0.85rem; color: var(--ink-2); }
 .credit a { text-decoration: none; }

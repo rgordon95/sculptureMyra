@@ -100,7 +100,6 @@ def page(r, title, body, *, active='', desc='', og_img=None, canonical='', extra
       <li><a href="{r}contact.html">Contact</a></li>
     </ul>
     <ul class="foot-links">
-      <li><a href="mailto:sculpturemyra@optonline.net">sculpturemyra@optonline.net</a></li>
       <li><a href="https://www.facebook.com/myra.lehman" rel="noopener">Facebook</a></li>
       <li><a href="https://www.linkedin.com/in/myra-lehman-8690094/" rel="noopener">LinkedIn</a></li>
     </ul>
@@ -330,9 +329,8 @@ def contact_page():
     body = f'''<section class="contact wrap">
   <div class="contact-intro">
     <h1>Contact</h1>
-    <p>Ask about a sculpture you've seen here, or about commissioning a new piece. Myra replies by email.</p>
+    <p>Ask about a sculpture you've seen here, or about commissioning a new piece. You'll get a reply by email.</p>
     <figure class="contact-fig" id="piece-fig" hidden></figure>
-    <p class="direct">Or write directly to <a href="mailto:sculpturemyra@optonline.net">sculpturemyra@optonline.net</a></p>
   </div>
   <form class="form" id="contact-form" novalidate>
     <div class="field">

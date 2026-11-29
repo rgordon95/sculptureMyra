@@ -206,7 +206,7 @@
           status.textContent = 'Message sent. You\'ll get a reply by email.';
         })
         .catch(function (err) {
-          status.textContent = err.message + ' You can also email sculpturemyra@optonline.net.';
+          status.textContent = err.message + ' Please try again in a few minutes.';
           status.className = 'form-status err';
           if (window.grecaptcha) grecaptcha.reset();
         })
