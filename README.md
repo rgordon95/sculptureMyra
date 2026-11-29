@@ -18,3 +18,9 @@ Hand-written assets: `css/site.css`, `js/site.js`. Don't edit the generated HTML
 `dist/` is the output of the old gulp build and is no longer generated.
 
 Deploys (Vercel) serve the committed files as-is with no build step, so run `scripts/build.py` and commit the generated HTML before pushing.
+
+## Contact form
+
+`contact.html` posts to `api/contact.js`, a Vercel function that emails the message through Brevo.
+Vercel environment variables: `BREVO_API_KEY` (secret), `EMAIL_FROM` (a sender verified in Brevo),
+`CONTACT_TO` (comma-separated recipients), and optionally `RECAPTCHA_SECRET_KEY` to check the captcha server-side.

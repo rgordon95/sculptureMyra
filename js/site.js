@@ -185,22 +185,30 @@
         status.className = 'form-status err';
         return;
       }
-      var fd = new FormData(form);
+      var data = Object.fromEntries(new FormData(form));
       var opt = sel.selectedOptions[0];
-      var isPiece = sel.value !== '';
-      fd.set('piece', sel.value === 'custom' ? 'Custom piece' : (opt.dataset.title || ''));
+      data.piece = sel.value === 'custom' ? 'Commissioning a new piece' : (opt.dataset.title || '');
       var btn = form.querySelector('button[type=submit]');
       btn.disabled = true;
       status.textContent = 'Sending…';
-      fetch(root + 'php/' + (isPiece ? 'sculpture_inquiry.php' : 'contact_form.php'), { method: 'POST', body: fd })
+      fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(data)
+      })
         .then(function (res) {
-          if (!res.ok) throw new Error(res.status);
-          form.reset(); grecaptcha.reset(); syncPiece();
-          status.textContent = 'Message sent. Myra will reply by email.';
+          return res.json().catch(function () { return {}; }).then(function (out) {
+            if (!res.ok) throw new Error(out.error || 'Your message could not be sent.');
+          });
         })
-        .catch(function () {
-          status.textContent = 'Your message could not be sent. Email sculpturemyra@optonline.net instead.';
+        .then(function () {
+          form.reset(); grecaptcha.reset(); syncPiece();
+          status.textContent = 'Message sent. You\'ll get a reply by email.';
+        })
+        .catch(function (err) {
+          status.textContent = err.message + ' You can also email sculpturemyra@optonline.net.';
           status.className = 'form-status err';
+          if (window.grecaptcha) grecaptcha.reset();
         })
         .then(function () { btn.disabled = false; });
     });

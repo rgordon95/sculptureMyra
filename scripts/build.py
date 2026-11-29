@@ -352,6 +352,7 @@ def contact_page():
       <div class="field" id="price-field"><label for="f-price">Budget <span class="opt">(optional)</span></label><input id="f-price" name="price" placeholder="e.g. $5,000 to $10,000"></div>
     </div>
     <div class="field"><label for="f-msg">Message</label><textarea id="f-msg" name="msg" rows="6" required></textarea></div>
+    <div class="hp" aria-hidden="true"><label for="f-website">Leave this empty</label><input id="f-website" name="website" tabindex="-1" autocomplete="off"></div>
     <div class="g-recaptcha" data-sitekey="6LfiwHEUAAAAAMUW375uK9w2Sbr72QZz0OtayF4-"></div>
     <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
     <button class="btn" type="submit">Send message</button>

@@ -1,0 +1,88 @@
+// Vercel function: receives the contact form and emails it through Brevo's transactional API.
+// Env: BREVO_API_KEY (secret), EMAIL_FROM (a sender verified in Brevo), CONTACT_TO (comma-separated recipients),
+// optional RECAPTCHA_SECRET_KEY (when set, the reCAPTCHA answer is checked server-side).
+const BREVO_URL = 'https://api.brevo.com/v3/smtp/email';
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const LIMITS = { name: 120, email: 200, phone: 40, piece: 120, price: 80, msg: 5000 };
+
+const clean = (v, max) => String(v == null ? '' : v).replace(/\r/g, '').trim().slice(0, max);
+const send = (res, status, body) => res.status(status).json(body);
+
+async function captchaOk(token, ip) {
+  const secret = process.env.RECAPTCHA_SECRET_KEY;
+  if (!secret) return true; // not configured: rely on the client-side check and the honeypot
+  if (!token) return false;
+  const r = await fetch('https://www.google.com/recaptcha/api/siteverify', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ secret, response: token, remoteip: ip || '' }),
+    signal: AbortSignal.timeout(8000),
+  });
+  return Boolean((await r.json()).success);
+}
+
+module.exports = async function handler(req, res) {
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST');
+    return send(res, 405, { error: 'Use POST.' });
+  }
+  const body = typeof req.body === 'object' && req.body ? req.body : {};
+
+  // Honeypot: hidden from people, often filled by bots. Pretend success.
+  if (clean(body.website, 200)) return send(res, 200, { ok: true });
+
+  const f = {};
+  for (const k of Object.keys(LIMITS)) f[k] = clean(body[k], LIMITS[k]);
+  if (!f.name) return send(res, 400, { error: 'Fill in your name.' });
+  if (!EMAIL_RE.test(f.email)) return send(res, 400, { error: 'Enter a valid email address.' });
+  if (!f.msg) return send(res, 400, { error: 'Write a message.' });
+
+  const { BREVO_API_KEY, EMAIL_FROM, CONTACT_TO } = process.env;
+  if (!BREVO_API_KEY || !EMAIL_FROM || !CONTACT_TO) {
+    console.error('contact: email is not configured');
+    return send(res, 503, { error: 'Email is not set up yet.' });
+  }
+
+  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  try {
+    if (!(await captchaOk(clean(body['g-recaptcha-response'], 4000), ip))) {
+      return send(res, 400, { error: 'Tick "I\'m not a robot" and try again.' });
+    }
+  } catch (err) {
+    console.error('contact: captcha check failed', err);
+    return send(res, 502, { error: 'Could not check the captcha. Try again.' });
+  }
+
+  const about = f.piece || 'General question';
+  const text = [
+    'New message from sculpturemyra.com',
+    '',
+    `Name: ${f.name}`,
+    `Email: ${f.email}`,
+    `Phone: ${f.phone || '—'}`,
+    `About: ${about}`,
+    `Budget: ${f.price || '—'}`,
+    '',
+    f.msg,
+  ].join('\n');
+
+  try {
+    const r = await fetch(BREVO_URL, {
+      method: 'POST',
+      headers: { 'api-key': BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({
+        sender: { name: 'Sculpture Myra website', email: EMAIL_FROM },
+        to: CONTACT_TO.split(',').map((email) => ({ email: email.trim() })).filter((t) => t.email),
+        replyTo: { email: f.email, name: f.name },
+        subject: `Sculpture Myra: ${about} (from ${f.name})`.slice(0, 200),
+        textContent: text,
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!r.ok) throw new Error(`Brevo ${r.status}: ${(await r.text()).slice(0, 300)}`);
+  } catch (err) {
+    console.error('contact: send failed', err);
+    return send(res, 502, { error: 'Your message could not be sent.' });
+  }
+  return send(res, 200, { ok: true });
+};
