@@ -8,6 +8,10 @@
   works.forEach(function (w) { bySlug[w.slug] = w; });
   var src = function (name, size) { return root + 'img/web/' + (size || 'lg') + '/' + name; };
   var esc = function (s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
+  /* Same wording as img() in scripts/build.py: no trailing ", " when the material is empty. */
+  var altText = function (w, view) {
+    return (w.material ? w.title + ', ' + w.material : w.title) + (view ? ' (angle ' + (view + 1) + ')' : '');
+  };
 
   /* ---------- Gallery filters ---------- */
   var grid = document.getElementById('grid');
@@ -54,7 +58,7 @@
       var pic = w.pics[state.view];
       vImg.src = src(pic[0]);
       vImg.width = pic[1]; vImg.height = pic[2];
-      vImg.alt = w.title + ', ' + w.material + (state.view ? ' (angle ' + (state.view + 1) + ')' : '');
+      vImg.alt = altText(w, state.view);
       vThumbs.querySelectorAll('button').forEach(function (b) {
         if (+b.dataset.view === state.view) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
       });
@@ -125,7 +129,7 @@
         var p = w.pics[current];
         stage.removeAttribute('srcset');
         stage.src = src(p[0]); stage.width = p[1]; stage.height = p[2];
-        stage.alt = w.title + ', ' + w.material + (current ? ' (angle ' + (current + 1) + ')' : '');
+        stage.alt = altText(w, current);
         thumbs.forEach(function (x) {
           if (+x.dataset.i === current) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current');
         });

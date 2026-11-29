@@ -43,6 +43,14 @@ def img(w, i=0, size='sm', r='', cls='', loading='lazy', sizes=None, alt=None):
             f'alt="{e(alt)}" loading="{loading}" decoding="async"{f" class={chr(34)}{cls}{chr(34)}" if cls else ""}>')
 
 
+def material_phrase(material):
+    """'an alabaster sculpture', 'a bronze sculpture', or 'a sculpture' when the material is unknown."""
+    m = material.lower()
+    if not m:
+        return 'a sculpture'
+    return f"{'an' if m[0] in 'aeiou' else 'a'} {m} sculpture"
+
+
 def details(w):
     rows = [('Material', w['material']), ('Dimensions', w['dimensions']), ('Collection', CAT_NAME[w['category']])]
     return '<dl class="facts">' + ''.join(f'<div><dt>{k}</dt><dd>{e(v)}</dd></div>' for k, v in rows if v) + '</dl>'
@@ -221,7 +229,7 @@ def work_page(idx):
 </section>
 {preview_dialog()}
 <script type="application/json" id="works-data">{works_json([w])}</script>'''
-    desc = f'{w["title"]}, a {w["material"].lower() or "sculpture"} sculpture by Myra Lehman' + \
+    desc = f'{w["title"]}, {material_phrase(w["material"])} by Myra Lehman' + \
            (f', {w["dimensions"]}.' if w['dimensions'] else '.')
     return page(r, w['title'], body, active='works', desc=desc, canonical=f'works/{w["slug"]}.html',
                 og_img=f'img/web/lg/{p0["name"]}')
@@ -324,7 +332,7 @@ def about_page():
 
 def contact_page():
     r = ''
-    opts = ''.join(f'<option value="{w["slug"]}" data-title="{e(w["title"])}">{e(w["title"])} ({e(w["material"])})</option>'
+    opts = ''.join(f'<option value="{w["slug"]}" data-title="{e(w["title"])}">{e(w["title"])}{f" ({e(w['material'])})" if w["material"] else ""}</option>'
                    for w in sorted(WORKS, key=lambda x: x['title'].lower()))
     body = f'''<section class="contact wrap">
   <div class="contact-intro">
