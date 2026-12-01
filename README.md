@@ -14,6 +14,7 @@ python3 -m http.server      # preview at http://localhost:8000
 
 Generated pages: `index.html`, `gallery.html`, `gallery/*.html`, `works/*.html`, `resume.html` (About), `contact.html`.
 Hand-written assets: `css/site.css`, `js/site.js`. Don't edit the generated HTML directly; edit `scripts/build.py`.
+Pages link them as `site.css?v=<content hash>`, and `vercel.json` caches those for a year, so re-run `scripts/build.py` after editing either file.
 
 `dist/` is the output of the old gulp build and is no longer generated.
 
