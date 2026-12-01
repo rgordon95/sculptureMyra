@@ -308,8 +308,10 @@ def index_page():
 <script type="application/json" id="works-data">{works_json([BY_SLUG[s] for s in SELECTED])}</script>'''
     return page(r, None, body, canonical='',
                 # Same candidates as the hero <img>, so phones preload the 900px copy; no href, so browsers
-                # without imagesrcset support skip the preload rather than fetch the 2000px one.
-                extra_head=f'<link rel="preload" as="image" imagesrcset="{srcset(h["pics"][0])}" imagesizes="100vw">')
+                # without imagesrcset support skip the preload rather than fetch the 2000px one. The preload issues
+                # the request, so it needs fetchpriority too (Chromium otherwise starts it at Low).
+                extra_head=f'<link rel="preload" as="image" imagesrcset="{srcset(h["pics"][0], r)}" '
+                           f'imagesizes="100vw" fetchpriority="high">')
 
 
 AWARDS = [
