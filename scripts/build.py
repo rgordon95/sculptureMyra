@@ -8,7 +8,7 @@ resume.html, contact.html, sitemap.xml. Hand-written assets live in css/site.css
 To add a sculpture: add an entry to data/sculptures.json (slug, title, category, material,
 dimensions, images = paths to originals under img/), run images.py, then build.py.
 """
-import json, os
+import hashlib, json, os
 from html import escape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -35,6 +35,16 @@ BY_SLUG = {w['slug']: w for w in WORKS}
 DEFAULT_OG_PIC = BY_SLUG[HERO]['pics'][0]
 
 e = lambda s: escape(str(s), quote=True)
+
+
+def versioned(path):
+    """'css/site.css?v=<content hash>': vercel.json caches versioned CSS/JS for a year, so the URL must change
+    whenever the file does. Re-run this script after editing css/site.css or js/site.js."""
+    with open(os.path.join(ROOT, path), 'rb') as f:
+        return f'{path}?v={hashlib.sha256(f.read()).hexdigest()[:10]}'
+
+
+CSS, JS = versioned('css/site.css'), versioned('js/site.js')
 
 
 def img(w, i=0, size='sm', r='', cls='', loading='lazy', sizes=None, alt=None):
@@ -89,7 +99,7 @@ def page(r, title, body, *, active='', desc='', og_pic=None, canonical='', extra
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Marcellus&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{r}css/site.css">
+<link rel="stylesheet" href="{r}{CSS}">
 <link rel="apple-touch-icon" sizes="180x180" href="{r}apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="{r}favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="{r}favicon-16x16.png">
@@ -124,7 +134,7 @@ def page(r, title, body, *, active='', desc='', og_pic=None, canonical='', extra
   </div>
   <p class="credit"><a href="https://gordonholdingsco.com/">Site by Gordon Enterprises</a></p>
 </footer>
-<script src="{r}js/site.js" defer></script>
+<script src="{r}{JS}" defer></script>
 {scripts}
 </body>
 </html>
