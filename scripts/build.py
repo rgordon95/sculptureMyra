@@ -18,6 +18,11 @@ IMGS = json.load(open(os.path.join(ROOT, 'data', 'images.json'), encoding='utf-8
 
 CATS = [('stone', 'Stone'), ('wood', 'Wood'), ('other', 'Bronze, clay & more')]
 CAT_NAME = dict(CATS)
+# Gallery intro and meta description per page: (noun, materials). '' is the all-works gallery.
+CAT_COPY = {'': ('sculptures', 'alabaster, marble, soapstone, hardwoods and bronze'),
+            'stone': ('stone sculptures', 'alabaster, marble, soapstone and limestone'),
+            'wood': ('wood sculptures', 'black walnut, teak, cherry, applewood and other hardwoods'),
+            'other': ('sculptures', 'bronze, clay, ceramic and concrete')}
 HERO = 'flying'
 SITE_NAME = 'Myra Lehman, sculptor'
 ARTIST = 'Myra Lehman'
@@ -49,6 +54,17 @@ def img(w, i=0, size='sm', r='', cls='', loading='lazy', sizes=None, alt=None, p
     return (f'<img src="{r}img/web/{size}/{p["name"]}" srcset="{srcset(p, r)}" '
             f'sizes="{sizes or "(max-width: 700px) 100vw, 40vw"}" width="{p["w"]}" height="{p["h"]}" '
             f'alt="{e(alt)}" loading="{loading}"{fp} decoding="async"{f" class={chr(34)}{cls}{chr(34)}" if cls else ""}>')
+
+
+def number_words(n):
+    """'Sixty-one' for 61, capitalised to start a sentence; digits from 100 up."""
+    ones = ('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen '
+            'sixteen seventeen eighteen nineteen').split()
+    tens = 'twenty thirty forty fifty sixty seventy eighty ninety'.split()
+    if n >= 100:
+        return str(n)
+    words = ones[n] if n < 20 else tens[n // 10 - 2] + (f'-{ones[n % 10]}' if n % 10 else '')
+    return words.capitalize()
 
 
 def material_phrase(material):
@@ -174,21 +190,27 @@ def preview_dialog():
 def gallery_page(r, preset=''):
     counts = {c: sum(1 for w in WORKS if w['category'] == c) for c, _ in CATS}
     chips = [('', 'All', len(WORKS))] + [(c, n, counts[c]) for c, n in CATS]
-    filt = ''.join(
-        f'<a class="chip" href="{r}{"gallery/" + c + ".html" if c else "gallery.html"}" data-filter="{c}"'
-        f'{" aria-current=true" if c == preset else ""}>{n} <span>{k}</span></a>' for c, n, k in chips)
-    tiles = ''.join(tile(w, r) for w in WORKS)
+    # Category pages hold only their own works, so their chips are plain links; gallery.html filters in place.
+    filt = ''
+    for c, n, k in chips:
+        data_filter = '' if preset else f' data-filter="{c}"'
+        filt += (f'<a class="chip" href="{r}{"gallery/" + c + ".html" if c else "gallery.html"}"{data_filter}'
+                 f'{" aria-current=true" if c == preset else ""}>{n} <span>{k}</span></a>')
+    works = [w for w in WORKS if not preset or w['category'] == preset]
+    tiles = ''.join(tile(w, r) for w in works)
+    noun, materials = CAT_COPY[preset]
     body = f'''<section class="page-intro wrap">
   <h1>Works</h1>
-  <p>Sixty-one sculptures in alabaster, marble, soapstone, hardwoods and bronze. Select any piece for a closer look.</p>
+  <p>{number_words(len(works))} {noun} in {materials}. Select any piece for a closer look.</p>
   <nav class="filters" aria-label="Filter by material">{filt}</nav>
 </section>
-<section class="justified wrap" id="grid" data-preset="{preset}">{tiles}</section>
+<section class="justified wrap" id="grid">{tiles}</section>
 {preview_dialog()}
-<script type="application/json" id="works-data">{works_json(WORKS)}</script>'''
+<script type="application/json" id="works-data">{works_json(works)}</script>'''
     title = 'Works' if not preset else f'{CAT_NAME[preset]} sculpture'
     canon = 'gallery.html' if not preset else f'gallery/{preset}.html'
-    return page(r, title, body, active='works', canonical=canon)
+    desc = '' if not preset else f'{number_words(len(works))} {noun} by Myra Lehman of Rye, New York, in {materials}.'
+    return page(r, title, body, active='works', desc=desc, canonical=canon)
 
 
 def dimensions_ld(dims):

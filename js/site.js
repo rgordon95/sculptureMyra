@@ -35,7 +35,6 @@
   chips.forEach(function (c) {
     c.addEventListener('click', function (ev) { ev.preventDefault(); applyFilter(c.dataset.filter, true); });
   });
-  if (grid && grid.dataset.preset) applyFilter(grid.dataset.preset, false);
 
   /* ---------- Viewer (quick preview + zoom) ----------
      Arrows, arrow keys and swipes step through the angles of the open sculpture only. */
