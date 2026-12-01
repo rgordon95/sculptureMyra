@@ -1,4 +1,4 @@
-/* Sculpture Myra: gallery filters, quick preview viewer, work page views, contact form. */
+/* Sculpture Myra: quick preview viewer, work page views, contact form. */
 (function () {
   'use strict';
   var root = document.body.getAttribute('data-root') || '';
@@ -20,21 +20,6 @@
   var altText = function (w, view) {
     return (w.material ? w.title + ', ' + w.material : w.title) + (view ? ' (angle ' + (view + 1) + ')' : '');
   };
-
-  /* ---------- Gallery filters ---------- */
-  var grid = document.getElementById('grid');
-  var chips = document.querySelectorAll('.chip[data-filter]');
-  function applyFilter(cat, push) {
-    if (!grid) return;
-    grid.querySelectorAll('.tile').forEach(function (t) { t.hidden = !!cat && t.dataset.cat !== cat; });
-    chips.forEach(function (c) {
-      if (c.dataset.filter === cat) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current');
-    });
-    if (push) history.replaceState(null, '', chips[0] && [].find.call(chips, function (c) { return c.dataset.filter === cat; }).href);
-  }
-  chips.forEach(function (c) {
-    c.addEventListener('click', function (ev) { ev.preventDefault(); applyFilter(c.dataset.filter, true); });
-  });
 
   /* ---------- Viewer (quick preview + zoom) ----------
      Arrows, arrow keys and swipes step through the angles of the open sculpture only. */
