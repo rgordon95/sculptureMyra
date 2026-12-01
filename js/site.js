@@ -7,6 +7,14 @@
   var bySlug = {};
   works.forEach(function (w) { bySlug[w.slug] = w; });
   var src = function (name, size) { return root + 'img/web/' + (size || 'lg') + '/' + name; };
+  /* Same candidates as img() in scripts/build.py, so phones get the 900px copy and desktops the 2000px one. */
+  var setPic = function (el, name, sizes) {
+    el.sizes = sizes;
+    el.srcset = src(name, 'sm') + ' 900w, ' + src(name, 'lg') + ' 2000w';
+    el.src = src(name);
+    return el;
+  };
+  var VIEWER_SIZES = '(max-width: 900px) 100vw, calc(100vw - 22rem)'; // see .viewer in css/site.css
   var esc = function (s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
   /* Same wording as img() in scripts/build.py: no trailing ", " when the material is empty. */
   var altText = function (w, view) {
@@ -27,7 +35,6 @@
   chips.forEach(function (c) {
     c.addEventListener('click', function (ev) { ev.preventDefault(); applyFilter(c.dataset.filter, true); });
   });
-  if (grid && grid.dataset.preset) applyFilter(grid.dataset.preset, false);
 
   /* ---------- Viewer (quick preview + zoom) ----------
      Arrows, arrow keys and swipes step through the angles of the open sculpture only. */
@@ -56,7 +63,7 @@
     var render = function () {
       var w = state.w;
       var pic = w.pics[state.view];
-      vImg.src = src(pic[0]);
+      setPic(vImg, pic[0], VIEWER_SIZES);
       vImg.width = pic[1]; vImg.height = pic[2];
       vImg.alt = altText(w, state.view);
       vThumbs.querySelectorAll('button').forEach(function (b) {
@@ -65,8 +72,8 @@
       vCount.textContent = 'Angle ' + (state.view + 1) + ' of ' + w.pics.length;
       // warm the neighbouring angles so stepping feels instant
       if (w.pics.length > 1) {
-        new Image().src = src(w.pics[wrap(state.view + 1, w.pics.length)][0]);
-        new Image().src = src(w.pics[wrap(state.view - 1, w.pics.length)][0]);
+        setPic(new Image(), w.pics[wrap(state.view + 1, w.pics.length)][0], VIEWER_SIZES);
+        setPic(new Image(), w.pics[wrap(state.view - 1, w.pics.length)][0], VIEWER_SIZES);
       }
     };
     var open = function (w, view, single) {
@@ -127,14 +134,13 @@
       var show = function (i) {
         current = wrap(i, w.pics.length);
         var p = w.pics[current];
-        stage.removeAttribute('srcset');
-        stage.src = src(p[0]); stage.width = p[1]; stage.height = p[2];
+        setPic(stage, p[0], stage.sizes); stage.width = p[1]; stage.height = p[2];
         stage.alt = altText(w, current);
         thumbs.forEach(function (x) {
           if (+x.dataset.i === current) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current');
         });
         if (count) count.textContent = 'Angle ' + (current + 1) + ' of ' + w.pics.length;
-        if (w.pics.length > 1) new Image().src = src(w.pics[wrap(current + 1, w.pics.length)][0]);
+        if (w.pics.length > 1) setPic(new Image(), w.pics[wrap(current + 1, w.pics.length)][0], stage.sizes);
       };
       thumbs.forEach(function (b) { b.addEventListener('click', function () { show(+b.dataset.i); }); });
       document.querySelectorAll('[data-stage-step]').forEach(function (b) {
