@@ -19,6 +19,7 @@ Pages link them as `site.css?v=<content hash>`, and `vercel.json` caches those f
 `dist/` is the output of the old gulp build and is no longer generated.
 
 Deploys (Vercel) serve the committed files as-is with no build step, so run `scripts/build.py` and commit the generated HTML before pushing.
+The **Build check** GitHub Action re-runs `scripts/build.py` on every pull request and push to `master` and fails if the generated files differ from what's committed.
 
 ## Contact form
 
