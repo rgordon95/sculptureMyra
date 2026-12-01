@@ -1,0 +1,34 @@
+name: Build check
+
+# Vercel serves the committed HTML as-is, so the generated pages must match scripts/build.py.
+# This fails when someone edits data/sculptures.json, css/site.css, js/site.js or build.py
+# without re-running the build (which would also leave stale ?v= hashes on year-long cached CSS/JS).
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  generated-html-up-to-date:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Re-run the site build
+        run: python3 scripts/build.py
+      - name: Fail if the generated files changed
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error::Generated files are out of date. Run 'python3 scripts/build.py' and commit the result."
+            git status --short
+            git --no-pager diff --stat
+            exit 1
+          fi
+          echo "Generated HTML matches scripts/build.py."
