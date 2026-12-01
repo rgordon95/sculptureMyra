@@ -37,14 +37,18 @@ DEFAULT_OG_PIC = BY_SLUG[HERO]['pics'][0]
 e = lambda s: escape(str(s), quote=True)
 
 
-def img(w, i=0, size='sm', r='', cls='', loading='lazy', sizes=None, alt=None):
+def srcset(p, r=''):
+    return f"{r}img/web/sm/{p['name']} 900w, {r}img/web/lg/{p['name']} 2000w"
+
+
+def img(w, i=0, size='sm', r='', cls='', loading='lazy', sizes=None, alt=None, priority=False):
     p = w['pics'][i]
     alt = alt if alt is not None else (f"{w['title']}, {w['material']}".rstrip(', ') +
                                         (f" (view {i + 1})" if i else ''))
-    srcset = f"{r}img/web/sm/{p['name']} 900w, {r}img/web/lg/{p['name']} 2000w"
-    return (f'<img src="{r}img/web/{size}/{p["name"]}" srcset="{srcset}" '
+    fp = ' fetchpriority="high"' if priority else ''
+    return (f'<img src="{r}img/web/{size}/{p["name"]}" srcset="{srcset(p, r)}" '
             f'sizes="{sizes or "(max-width: 700px) 100vw, 40vw"}" width="{p["w"]}" height="{p["h"]}" '
-            f'alt="{e(alt)}" loading="{loading}" decoding="async"{f" class={chr(34)}{cls}{chr(34)}" if cls else ""}>')
+            f'alt="{e(alt)}" loading="{loading}"{fp} decoding="async"{f" class={chr(34)}{cls}{chr(34)}" if cls else ""}>')
 
 
 def material_phrase(material):
@@ -275,7 +279,7 @@ def index_page():
     sel = ''.join(tile(BY_SLUG[s], r) for s in SELECTED)
     body = f'''<section class="hero">
   <a class="hero-img" href="works/{h["slug"]}.html" aria-label="{e(h["title"])}, {e(h["material"])}">
-    {img(h, 0, 'lg', r, '', 'eager', '100vw', alt=f'{h["title"]}, {h["material"]} sculpture by Myra Lehman')}
+    {img(h, 0, 'lg', r, '', 'eager', '100vw', alt=f'{h["title"]}, {h["material"]} sculpture by Myra Lehman', priority=True)}
   </a>
   <div class="hero-text wrap">
     <h1>Myra Lehman</h1>
@@ -303,7 +307,11 @@ def index_page():
 {preview_dialog()}
 <script type="application/json" id="works-data">{works_json([BY_SLUG[s] for s in SELECTED])}</script>'''
     return page(r, None, body, canonical='',
-                extra_head=f'<link rel="preload" as="image" href="img/web/lg/{h["pics"][0]["name"]}">')
+                # Same candidates as the hero <img>, so phones preload the 900px copy; no href, so browsers
+                # without imagesrcset support skip the preload rather than fetch the 2000px one. The preload issues
+                # the request, so it needs fetchpriority too (Chromium otherwise starts it at Low).
+                extra_head=f'<link rel="preload" as="image" imagesrcset="{srcset(h["pics"][0], r)}" '
+                           f'imagesizes="100vw" fetchpriority="high">')
 
 
 AWARDS = [
