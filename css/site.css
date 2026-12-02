@@ -78,7 +78,6 @@ p { margin: 0 0 1em; }
   flex: var(--ar) 1 calc(var(--ar) * var(--row));
   display: flex; flex-direction: column; text-decoration: none; min-width: 0;
 }
-.tile[hidden] { display: none; }
 .tile-img { display: block; background: var(--ground-2); aspect-ratio: var(--ar); overflow: hidden; }
 .tile-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
 .tile:hover .tile-img img { transform: scale(1.025); }

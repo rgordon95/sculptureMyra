@@ -164,7 +164,7 @@ def page(r, title, body, *, active='', desc='', og_pic=None, canonical='', extra
 def tile(w, r):
     p = w['pics'][0]
     ar = p['w'] / p['h']
-    return (f'<a class="tile" href="{r}works/{w["slug"]}.html" data-slug="{w["slug"]}" data-cat="{w["category"]}" '
+    return (f'<a class="tile" href="{r}works/{w["slug"]}.html" data-slug="{w["slug"]}" '
             f'style="--ar:{ar:.4f}">'
             f'<span class="tile-img">{img(w, r=r, sizes="(max-width: 700px) 100vw, 33vw")}</span>'
             f'<span class="tile-cap"><span class="t">{e(w["title"])}</span>'
@@ -200,12 +200,11 @@ def preview_dialog():
 def gallery_page(r, preset=''):
     counts = {c: sum(1 for w in WORKS if w['category'] == c) for c, _ in CATS}
     chips = [('', 'All', len(WORKS))] + [(c, n, counts[c]) for c, n in CATS]
-    # Category pages hold only their own works, so their chips are plain links; gallery.html filters in place.
+    # Every page is built with only its own works, so the chips are plain links between real pages.
     filt = ''
     for c, n, k in chips:
-        data_filter = '' if preset else f' data-filter="{c}"'
-        filt += (f'<a class="chip" href="{r}{"gallery/" + c + ".html" if c else "gallery.html"}"{data_filter}'
-                 f'{" aria-current=true" if c == preset else ""}>{n} <span>{k}</span></a>')
+        filt += (f'<a class="chip" href="{r}{"gallery/" + c + ".html" if c else "gallery.html"}"'
+                 f'{" aria-current=page" if c == preset else ""}>{n} <span>{k}</span></a>')
     works = [w for w in WORKS if not preset or w['category'] == preset]
     tiles = ''.join(tile(w, r) for w in works)
     noun, materials = CAT_COPY[preset]
