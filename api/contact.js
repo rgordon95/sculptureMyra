@@ -51,7 +51,7 @@ module.exports = async function handler(req, res) {
     }
   } catch (err) {
     console.error('contact: captcha check failed', err);
-    return send(res, 502, { error: 'Could not check the captcha. Try again.' });
+    return send(res, 502, { error: 'Could not check the captcha.' });
   }
 
   const about = f.piece || 'General question';
