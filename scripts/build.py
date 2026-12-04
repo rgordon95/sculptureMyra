@@ -4,7 +4,7 @@ Usage:  python3 scripts/images.py   # only when photos are added or changed
         python3 scripts/build.py
 
 Generates: index.html, gallery.html, gallery/{stone,wood,other}.html, works/<slug>.html,
-resume.html, contact.html, sitemap.xml. Hand-written assets live in css/site.css and js/site.js.
+resume.html, contact.html, 404.html, sitemap.xml, robots.txt. Hand-written assets live in css/site.css and js/site.js.
 To add a sculpture: add an entry to data/sculptures.json (slug, title, category, material,
 dimensions, images = paths to originals under img/), run images.py, then build.py.
 """
@@ -95,6 +95,9 @@ def page(r, title, body, *, active='', desc='', og_pic=None, canonical='', extra
     desc = desc or 'Stone, wood and bronze sculpture by Myra Lehman of Rye, New York. Original works and commissions.'
     og_pic = og_pic or DEFAULT_OG_PIC
     scale = min(1, 2000 / max(og_pic['w'], og_pic['h']))  # img/web/lg is 2000px on the long edge
+    # canonical=None (the 404 page) has no URL of its own, so it gets neither tag.
+    canon = '' if canonical is None else f'<link rel="canonical" href="{SITE_URL}{canonical}">\n'
+    og_url = '' if canonical is None else f'<meta property="og:url" content="{SITE_URL}{canonical}">\n'
     nav = ''.join(
         f'<a href="{r}{href}"{" aria-current=page" if active == key else ""}>{label}</a>'
         for key, href, label in [('works', 'gallery.html', 'Works'), ('about', 'resume.html', 'About'),
@@ -106,12 +109,10 @@ def page(r, title, body, *, active='', desc='', og_pic=None, canonical='', extra
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(full)}</title>
 <meta name="description" content="{e(desc)}">
-<link rel="canonical" href="{SITE_URL}{canonical}">
-<meta property="og:title" content="{e(full)}">
+{canon}<meta property="og:title" content="{e(full)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:type" content="website">
-<meta property="og:url" content="{SITE_URL}{canonical}">
-<meta property="og:site_name" content="{e(SITE_NAME)}">
+{og_url}<meta property="og:site_name" content="{e(SITE_NAME)}">
 <meta property="og:image" content="{SITE_URL}img/web/lg/{og_pic['name']}">
 <meta property="og:image:width" content="{round(og_pic['w'] * scale)}">
 <meta property="og:image:height" content="{round(og_pic['h'] * scale)}">
@@ -442,6 +443,22 @@ def contact_page():
                 scripts='<script src="https://www.google.com/recaptcha/api.js" async defer></script>')
 
 
+def not_found_page():
+    # Vercel serves 404.html for a missing path at any depth, so every link is root-absolute.
+    r = '/'
+    body = '''<section class="page-intro wrap">
+  <h1>Page not found</h1>
+  <p>This page doesn't exist or has moved. The sculptures are all still here.</p>
+  <p class="row-links"><a class="btn" href="/gallery.html">See the works</a> <a class="link" href="/index.html">Go to the home page</a></p>
+</section>'''
+    return page(r, 'Page not found', body, canonical=None,
+                extra_head='<meta name="robots" content="noindex">')
+
+
+def robots():
+    return f'User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n'
+
+
 def sitemap():
     urls = ['', 'gallery.html', 'resume.html', 'contact.html'] + [f'gallery/{c}.html' for c, _ in CATS] + \
            [f'works/{w["slug"]}.html' for w in WORKS]
@@ -465,5 +482,7 @@ if __name__ == '__main__':
         write(f'works/{WORKS[i]["slug"]}.html', work_page(i))
     write('resume.html', about_page())
     write('contact.html', contact_page())
+    write('404.html', not_found_page())
     write('sitemap.xml', sitemap())
-    print(f'Built {len(WORKS)} work pages + 8 pages')
+    write('robots.txt', robots())
+    print(f'Built {len(WORKS)} work pages + 9 pages')
