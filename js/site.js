@@ -169,7 +169,8 @@
       var w = bySlug[sel.value];
       price.hidden = sel.value === '';
       if (w) {
-        fig.innerHTML = '<div class="pic"><img src="' + src(w.pics[0][0], 'sm') + '" alt="' + esc(w.title) + '"></div>' +
+        fig.innerHTML = '<div class="pic"><picture><source type="image/webp" srcset="' + src(webp(w.pics[0][0]), 'sm') + '">' +
+          '<img src="' + src(w.pics[0][0], 'sm') + '" alt="' + esc(w.title) + '"></picture></div>' +
           '<figcaption>' + esc(w.material ? w.title + ', ' + w.material.toLowerCase() : w.title) + '</figcaption>';
         fig.hidden = false;
       } else { fig.hidden = true; fig.innerHTML = ''; }
