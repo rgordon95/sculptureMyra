@@ -7,12 +7,25 @@
   var bySlug = {};
   works.forEach(function (w) { bySlug[w.slug] = w; });
   var src = function (name, size) { return root + 'img/web/' + (size || 'lg') + '/' + name; };
-  /* Same candidates as img() in scripts/build.py, so phones get the 900px copy and desktops the 2000px one. */
+  var webp = function (name) { return name.replace(/\.jpg$/, '.webp'); };
+  /* Same candidates as img() in scripts/build.py, so phones get the 900px copy and desktops the 2000px one.
+     el is the <img> inside a <picture>: update the WebP <source> first, or the browser keeps showing its old srcset. */
   var setPic = function (el, name, sizes) {
+    var source = el.parentNode.querySelector('source');
+    source.sizes = sizes;
+    source.srcset = src(webp(name), 'sm') + ' 900w, ' + src(webp(name), 'lg') + ' 2000w';
     el.sizes = sizes;
     el.srcset = src(name, 'sm') + ' 900w, ' + src(name, 'lg') + ' 2000w';
     el.src = src(name);
     return el;
+  };
+  /* A detached <picture> to warm the cache with, so it fetches the same file (WebP or JPEG) the page will show. */
+  var warmPic = function () {
+    var pic = document.createElement('picture');
+    var source = document.createElement('source');
+    source.type = 'image/webp';
+    pic.appendChild(source);
+    return pic.appendChild(new Image());
   };
   var VIEWER_SIZES = '(max-width: 900px) 100vw, calc(100vw - 22rem)'; // see .viewer in css/site.css
   var esc = function (s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
@@ -57,8 +70,8 @@
       vCount.textContent = 'Angle ' + (state.view + 1) + ' of ' + w.pics.length;
       // warm the neighbouring angles so stepping feels instant
       if (w.pics.length > 1) {
-        setPic(new Image(), w.pics[wrap(state.view + 1, w.pics.length)][0], VIEWER_SIZES);
-        setPic(new Image(), w.pics[wrap(state.view - 1, w.pics.length)][0], VIEWER_SIZES);
+        setPic(warmPic(), w.pics[wrap(state.view + 1, w.pics.length)][0], VIEWER_SIZES);
+        setPic(warmPic(), w.pics[wrap(state.view - 1, w.pics.length)][0], VIEWER_SIZES);
       }
     };
     var open = function (w, view, single) {
@@ -71,7 +84,8 @@
         .map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('');
       vThumbs.innerHTML = w.pics.length < 2 ? '' : w.pics.map(function (p, k) {
         return '<button type="button" data-view="' + k + '" aria-label="Show angle ' + (k + 1) + '">' +
-          '<img src="' + src(p[0], 'sm') + '" alt=""></button>';
+          '<picture><source type="image/webp" srcset="' + src(webp(p[0]), 'sm') + '">' +
+          '<img src="' + src(p[0], 'sm') + '" alt=""></picture></button>';
       }).join('');
       vPage.href = root + 'works/' + w.slug + '.html';
       vAsk.href = root + 'contact.html?piece=' + w.slug;
@@ -125,7 +139,7 @@
           if (+x.dataset.i === current) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current');
         });
         if (count) count.textContent = 'Angle ' + (current + 1) + ' of ' + w.pics.length;
-        if (w.pics.length > 1) setPic(new Image(), w.pics[wrap(current + 1, w.pics.length)][0], stage.sizes);
+        if (w.pics.length > 1) setPic(warmPic(), w.pics[wrap(current + 1, w.pics.length)][0], stage.sizes);
       };
       thumbs.forEach(function (b) { b.addEventListener('click', function () { show(+b.dataset.i); }); });
       document.querySelectorAll('[data-stage-step]').forEach(function (b) {
@@ -155,7 +169,8 @@
       var w = bySlug[sel.value];
       price.hidden = sel.value === '';
       if (w) {
-        fig.innerHTML = '<div class="pic"><img src="' + src(w.pics[0][0], 'sm') + '" alt="' + esc(w.title) + '"></div>' +
+        fig.innerHTML = '<div class="pic"><picture><source type="image/webp" srcset="' + src(webp(w.pics[0][0]), 'sm') + '">' +
+          '<img src="' + src(w.pics[0][0], 'sm') + '" alt="' + esc(w.title) + '"></picture></div>' +
           '<figcaption>' + esc(w.material ? w.title + ', ' + w.material.toLowerCase() : w.title) + '</figcaption>';
         fig.hidden = false;
       } else { fig.hidden = true; fig.innerHTML = ''; }
