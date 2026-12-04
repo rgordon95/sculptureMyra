@@ -52,18 +52,24 @@ def versioned(path):
 CSS, JS = versioned('css/site.css'), versioned('js/site.js')
 
 
-def srcset(p, r=''):
-    return f"{r}img/web/sm/{p['name']} 900w, {r}img/web/lg/{p['name']} 2000w"
+def srcset(p, r='', ext='.jpg'):
+    """The 900px and 2000px copies; ext='.webp' for the WebP copies scripts/images.py writes beside each JPEG."""
+    name = p['name'][:-4] + ext
+    return f"{r}img/web/sm/{name} 900w, {r}img/web/lg/{name} 2000w"
 
 
 def img(w, i=0, size='sm', r='', cls='', loading='lazy', sizes=None, alt=None, priority=False):
+    """A <picture>: WebP <source> first, the JPEG <img> as the fallback (css/site.css gives <picture>
+    display: contents, so it lays out exactly like the bare <img>)."""
     p = w['pics'][i]
     alt = alt if alt is not None else (f"{w['title']}, {w['material']}".rstrip(', ') +
                                         (f" (view {i + 1})" if i else ''))
     fp = ' fetchpriority="high"' if priority else ''
-    return (f'<img src="{r}img/web/{size}/{p["name"]}" srcset="{srcset(p, r)}" '
-            f'sizes="{sizes or "(max-width: 700px) 100vw, 40vw"}" width="{p["w"]}" height="{p["h"]}" '
-            f'alt="{e(alt)}" loading="{loading}"{fp} decoding="async"{f" class={chr(34)}{cls}{chr(34)}" if cls else ""}>')
+    sizes = sizes or '(max-width: 700px) 100vw, 40vw'
+    return (f'<picture><source type="image/webp" srcset="{srcset(p, r, ".webp")}" sizes="{sizes}">'
+            f'<img src="{r}img/web/{size}/{p["name"]}" srcset="{srcset(p, r)}" '
+            f'sizes="{sizes}" width="{p["w"]}" height="{p["h"]}" '
+            f'alt="{e(alt)}" loading="{loading}"{fp} decoding="async"{f" class={chr(34)}{cls}{chr(34)}" if cls else ""}></picture>')
 
 
 def number_words(n):
@@ -181,7 +187,7 @@ def works_json(works):
 def preview_dialog():
     return '''<dialog class="viewer" id="viewer" aria-label="Sculpture preview">
   <div class="viewer-stage">
-    <img alt="" id="viewer-img">
+    <picture><source type="image/webp"><img alt="" id="viewer-img"></picture>
     <button class="v-btn v-prev" type="button" data-step="-1" aria-label="Previous angle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button class="v-btn v-next" type="button" data-step="1" aria-label="Next angle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
@@ -256,7 +262,8 @@ def work_page(idx):
         thumbs = '<div class="thumbs" role="list">' + ''.join(
             f'<button type="button" role="listitem" class="thumb" data-i="{i}" aria-label="Show view {i + 1}"'
             f'{" aria-current=true" if i == 0 else ""}>'
-            f'<img src="{r}img/web/sm/{p["name"]}" alt="" width="{p["w"]}" height="{p["h"]}" loading="lazy"></button>'
+            f'<picture><source type="image/webp" srcset="{r}img/web/sm/{p["name"][:-4]}.webp">'
+            f'<img src="{r}img/web/sm/{p["name"]}" alt="" width="{p["w"]}" height="{p["h"]}" loading="lazy"></picture></button>'
             for i, p in enumerate(w['pics'])) + '</div>'
     stage_nav = ''
     if len(w['pics']) > 1:
@@ -338,11 +345,12 @@ def index_page():
 {preview_dialog()}
 <script type="application/json" id="works-data">{works_json([BY_SLUG[s] for s in SELECTED])}</script>'''
     return page(r, None, body, canonical='',
-                # Same candidates as the hero <img>, so phones preload the 900px copy; no href, so browsers
-                # without imagesrcset support skip the preload rather than fetch the 2000px one. The preload issues
-                # the request, so it needs fetchpriority too (Chromium otherwise starts it at Low).
-                extra_head=f'<link rel="preload" as="image" imagesrcset="{srcset(h["pics"][0], r)}" '
-                           f'imagesizes="100vw" fetchpriority="high">')
+                # Same candidates as the hero's WebP <source>, so phones preload the 900px copy; no href, so browsers
+                # without imagesrcset support skip the preload rather than fetch the 2000px one, and type, so
+                # browsers without WebP skip it and fetch the JPEG fallback. The preload issues the request, so it
+                # needs fetchpriority too (Chromium otherwise starts it at Low).
+                extra_head=f'<link rel="preload" as="image" type="image/webp" '
+                           f'imagesrcset="{srcset(h["pics"][0], r, ".webp")}" imagesizes="100vw" fetchpriority="high">')
 
 
 AWARDS = [

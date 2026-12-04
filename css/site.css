@@ -26,6 +26,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 img { display: block; max-width: 100%; height: auto; }
+picture { display: contents; } /* img() wraps photos in <picture> for WebP; lay out the <img> as if bare */
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 a:hover { color: var(--lapis); }
 :focus-visible { outline: 2px solid var(--lapis); outline-offset: 3px; }
