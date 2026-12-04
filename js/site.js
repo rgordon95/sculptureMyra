@@ -180,14 +180,44 @@
     sel.addEventListener('change', syncPiece);
     syncPiece();
 
+    /* Field errors: the message sits in the field's own #<id>-err element, linked by aria-describedby. */
+    var fieldMsg = function (el) {
+      if (el.validity.valueMissing) {
+        return { name: 'Fill in your name.', email: 'Fill in your email address.', msg: 'Fill in your message.' }[el.name] ||
+          'Fill in ' + el.labels[0].textContent.toLowerCase() + '.';
+      }
+      if (el.validity.typeMismatch && el.type === 'email') return 'Enter a valid email address, like name@example.com.';
+      return el.validationMessage;
+    };
+    var showErr = function (el, text) {
+      var out = document.getElementById(el.id + '-err');
+      if (!out) return false;
+      out.textContent = text; out.hidden = false;
+      el.setAttribute('aria-invalid', 'true');
+      el.setAttribute('aria-describedby', out.id);
+      return true;
+    };
+    var clearErr = function (el) {
+      var out = document.getElementById(el.id + '-err');
+      if (out) { out.textContent = ''; out.hidden = true; }
+      el.removeAttribute('aria-invalid');
+      el.removeAttribute('aria-describedby');
+    };
+    form.addEventListener('input', function (ev) {
+      var el = ev.target;
+      if (el.getAttribute('aria-invalid') !== 'true') return;
+      if (el.validity.valid) clearErr(el); else showErr(el, fieldMsg(el));
+    });
+
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       status.className = 'form-status';
-      if (!form.checkValidity()) {
-        var bad = form.querySelector(':invalid');
-        status.textContent = 'Fill in ' + bad.labels[0].textContent.toLowerCase() + ' to send your message.';
-        status.className = 'form-status err';
-        bad.focus();
+      status.textContent = '';
+      Array.prototype.forEach.call(form.querySelectorAll('[aria-invalid]'), clearErr);
+      var bad = form.querySelectorAll(':invalid');
+      if (bad.length) {
+        Array.prototype.forEach.call(bad, function (el) { showErr(el, fieldMsg(el)); });
+        bad[0].focus();
         return;
       }
       if (!window.grecaptcha || grecaptcha.getResponse().length === 0) {
@@ -208,7 +238,11 @@
       })
         .then(function (res) {
           return res.json().catch(function () { return {}; }).then(function (out) {
-            if (!res.ok) throw new Error(out.error || 'Your message could not be sent.');
+            if (res.ok) return;
+            var err = new Error(out.error || 'Your message could not be sent.');
+            err.field = out.field;
+            err.retry = res.status >= 500; // 4xx: the message says what to fix, so show it as it is
+            throw err;
           });
         })
         .then(function () {
@@ -216,9 +250,15 @@
           status.textContent = 'Message sent. You\'ll get a reply by email.';
         })
         .catch(function (err) {
-          status.textContent = err.message + ' Please try again in a few minutes.';
-          status.className = 'form-status err';
           if (window.grecaptcha) grecaptcha.reset();
+          if (err.retry === false) {
+            var el = err.field && form.elements[err.field];
+            if (el && el.id && showErr(el, err.message)) { status.textContent = ''; el.focus(); return; }
+            status.textContent = err.message;
+          } else { // network failure or 5xx
+            status.textContent = (err.retry ? err.message : 'Your message could not be sent.') + ' Please try again in a few minutes.';
+          }
+          status.className = 'form-status err';
         })
         .then(function () { btn.disabled = false; });
     });
