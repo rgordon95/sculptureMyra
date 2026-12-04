@@ -169,11 +169,12 @@ def page(r, title, body, *, active='', desc='', og_pic=None, canonical='', extra
 
 
 def tile(w, r):
+    """A grid tile. The caption names the piece, so the photo is decorative (alt="") and the link reads it once."""
     p = w['pics'][0]
     ar = p['w'] / p['h']
     return (f'<a class="tile" href="{r}works/{w["slug"]}.html" data-slug="{w["slug"]}" '
             f'style="--ar:{ar:.4f}">'
-            f'<span class="tile-img">{img(w, r=r, sizes="(max-width: 700px) 100vw, 33vw")}</span>'
+            f'<span class="tile-img">{img(w, r=r, sizes="(max-width: 700px) 100vw, 33vw", alt="")}</span>'
             f'<span class="tile-cap"><span class="t">{e(w["title"])}</span>'
             f'<span class="m">{e(w["material"])}</span></span></a>')
 
@@ -260,19 +261,19 @@ def work_page(idx):
     prev_w, next_w = WORKS[idx - 1], WORKS[(idx + 1) % len(WORKS)]
     thumbs = ''
     if len(w['pics']) > 1:
-        thumbs = '<div class="thumbs" role="list">' + ''.join(
-            f'<button type="button" role="listitem" class="thumb" data-i="{i}" aria-label="Show view {i + 1}"'
+        thumbs = '<ul class="thumbs">' + ''.join(
+            f'<li><button type="button" class="thumb" data-i="{i}" aria-label="Show angle {i + 1}"'
             f'{" aria-current=true" if i == 0 else ""}>'
             f'<picture><source type="image/webp" srcset="{r}img/web/sm/{p["name"][:-4]}.webp">'
-            f'<img src="{r}img/web/sm/{p["name"]}" alt="" width="{p["w"]}" height="{p["h"]}" loading="lazy"></picture></button>'
-            for i, p in enumerate(w['pics'])) + '</div>'
+            f'<img src="{r}img/web/sm/{p["name"]}" alt="" width="{p["w"]}" height="{p["h"]}" loading="lazy"></picture></button></li>'
+            for i, p in enumerate(w['pics'])) + '</ul>'
     stage_nav = ''
     if len(w['pics']) > 1:
         stage_nav = ('<button class="v-btn v-prev" type="button" data-stage-step="-1" aria-label="Previous angle">'
                      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>'
                      '<button class="v-btn v-next" type="button" data-stage-step="1" aria-label="Next angle">'
                      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>'
-                     f'<p class="stage-count" id="stage-count">Angle 1 of {len(w["pics"])}</p>')
+                     f'<p class="stage-count" id="stage-count" aria-live="polite">Angle 1 of {len(w["pics"])}</p>')
     more = [x for x in WORKS if x['category'] == w['category'] and x['slug'] != w['slug']][:4]
     if len(more) < 4:
         more += [x for x in WORKS if x['category'] != w['category']][:4 - len(more)]
