@@ -33,9 +33,10 @@ module.exports = async function handler(req, res) {
 
   const f = {};
   for (const k of Object.keys(LIMITS)) f[k] = clean(body[k], LIMITS[k]);
-  if (!f.name) return send(res, 400, { error: 'Fill in your name.' });
-  if (!EMAIL_RE.test(f.email)) return send(res, 400, { error: 'Enter a valid email address.' });
-  if (!f.msg) return send(res, 400, { error: 'Write a message.' });
+  // `field` is the form field's name, so the page can show the error next to that field.
+  if (!f.name) return send(res, 400, { error: 'Fill in your name.', field: 'name' });
+  if (!EMAIL_RE.test(f.email)) return send(res, 400, { error: 'Enter a valid email address.', field: 'email' });
+  if (!f.msg) return send(res, 400, { error: 'Write a message.', field: 'msg' });
 
   const { BREVO_API_KEY, EMAIL_FROM, CONTACT_TO } = process.env;
   if (!BREVO_API_KEY || !EMAIL_FROM || !CONTACT_TO) {
