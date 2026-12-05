@@ -1,6 +1,6 @@
 // Vercel function: receives the contact form and emails it through Brevo's transactional API.
 // Env: BREVO_API_KEY (secret), EMAIL_FROM (a sender verified in Brevo), CONTACT_TO (comma-separated recipients),
-// optional RECAPTCHA_SECRET_KEY (when set, the reCAPTCHA answer is checked server-side).
+// TURNSTILE_SECRET_KEY (Cloudflare Turnstile secret; when set, the widget's token is checked server-side).
 const BREVO_URL = 'https://api.brevo.com/v3/smtp/email';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const LIMITS = { name: 120, email: 200, phone: 40, piece: 120, price: 80, msg: 5000 };
@@ -8,17 +8,26 @@ const LIMITS = { name: 120, email: 200, phone: 40, piece: 120, price: 80, msg: 5
 const clean = (v, max) => String(v == null ? '' : v).replace(/\r/g, '').trim().slice(0, max);
 const send = (res, status, body) => res.status(status).json(body);
 
+// Cloudflare Turnstile. Each token is valid once and for 5 minutes; siteverify rejects a replayed token.
+const SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 async function captchaOk(token, ip) {
-  const secret = process.env.RECAPTCHA_SECRET_KEY;
-  if (!secret) return true; // not configured: rely on the client-side check and the honeypot
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) {
+    console.warn('contact: TURNSTILE_SECRET_KEY is not set, skipping the bot check');
+    return true; // not configured yet: rely on the honeypot
+  }
   if (!token) return false;
-  const r = await fetch('https://www.google.com/recaptcha/api/siteverify', {
+  const params = { secret, response: token };
+  if (ip) params.remoteip = ip;
+  const r = await fetch(SITEVERIFY_URL, {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ secret, response: token, remoteip: ip || '' }),
+    body: new URLSearchParams(params),
     signal: AbortSignal.timeout(8000),
   });
-  return Boolean((await r.json()).success);
+  const out = await r.json();
+  if (!out.success) console.warn('contact: turnstile rejected', out['error-codes']);
+  return Boolean(out.success);
 }
 
 module.exports = async function handler(req, res) {
@@ -46,8 +55,8 @@ module.exports = async function handler(req, res) {
 
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
   try {
-    if (!(await captchaOk(clean(body['g-recaptcha-response'], 4000), ip))) {
-      return send(res, 400, { error: 'Tick "I\'m not a robot" and try again.' });
+    if (!(await captchaOk(clean(body['cf-turnstile-response'], 4000), ip))) {
+      return send(res, 400, { error: 'The security check failed. Please try again.' });
     }
   } catch (err) {
     console.error('contact: captcha check failed', err);
