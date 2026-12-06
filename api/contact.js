@@ -1,16 +1,55 @@
 // Vercel function: receives the contact form and emails it through Brevo's transactional API.
 // Env: BREVO_API_KEY (secret), EMAIL_FROM (a sender verified in Brevo), CONTACT_TO (comma-separated recipients),
-// optional RECAPTCHA_SECRET_KEY (when set, the reCAPTCHA answer is checked server-side).
+// RECAPTCHA_SECRET_KEY (checks the reCAPTCHA answer server-side; required in production).
 const BREVO_URL = 'https://api.brevo.com/v3/smtp/email';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const LIMITS = { name: 120, email: 200, phone: 40, piece: 120, price: 80, msg: 5000 };
+const SITE_HOSTS = ['sculpturemyra.com', 'www.sculpturemyra.com'];
+const RATE_MAX = 5; // posts per IP per window
+const RATE_WINDOW_MS = 10 * 60 * 1000;
 
 const clean = (v, max) => String(v == null ? '' : v).replace(/\r/g, '').trim().slice(0, max);
 const send = (res, status, body) => res.status(status).json(body);
+const hostOf = (url) => {
+  try { return new URL(url).hostname.toLowerCase(); } catch { return ''; }
+};
+
+// The site's own hostnames, plus this deployment's (VERCEL_URL is a bare host such as "x-abc.vercel.app").
+function allowedHosts() {
+  const own = process.env.VERCEL_URL ? hostOf(`https://${process.env.VERCEL_URL}`) : '';
+  return own ? [...SITE_HOSTS, own] : SITE_HOSTS;
+}
+
+// Browsers send Origin on every POST; fall back to the Referer's host when it is missing.
+function sameSite(headers) {
+  const from = headers.origin || headers.referer || '';
+  return allowedHosts().includes(hostOf(from));
+}
+
+// Best-effort: one Map per warm function instance, so a determined sender spread over cold starts gets through.
+const recent = new Map(); // ip -> timestamps of posts within the window
+function overLimit(ip) {
+  const now = Date.now();
+  for (const [key, times] of recent) {
+    const kept = times.filter((t) => now - t < RATE_WINDOW_MS);
+    if (kept.length) recent.set(key, kept);
+    else recent.delete(key);
+  }
+  const times = recent.get(ip) || [];
+  if (times.length >= RATE_MAX) return true;
+  times.push(now);
+  recent.set(ip, times);
+  return false;
+}
 
 async function captchaOk(token, ip) {
   const secret = process.env.RECAPTCHA_SECRET_KEY;
-  if (!secret) return true; // not configured: rely on the client-side check and the honeypot
+  if (!secret) {
+    if (process.env.VERCEL_ENV === 'production') {
+      console.error('contact: RECAPTCHA_SECRET_KEY is not set, so the captcha is not checked server-side');
+    }
+    return true; // not configured: rely on the client-side check, the honeypot and the rate limit
+  }
   if (!token) return false;
   const r = await fetch('https://www.google.com/recaptcha/api/siteverify', {
     method: 'POST',
@@ -18,7 +57,9 @@ async function captchaOk(token, ip) {
     body: new URLSearchParams({ secret, response: token, remoteip: ip || '' }),
     signal: AbortSignal.timeout(8000),
   });
-  return Boolean((await r.json()).success);
+  const data = await r.json();
+  // A token solved on another site that uses the same key is not good enough.
+  return Boolean(data.success) && allowedHosts().includes(String(data.hostname || '').toLowerCase());
 }
 
 module.exports = async function handler(req, res) {
@@ -26,6 +67,13 @@ module.exports = async function handler(req, res) {
     res.setHeader('Allow', 'POST');
     return send(res, 405, { error: 'Use POST.' });
   }
+  if (!sameSite(req.headers)) return send(res, 403, { error: 'Send the form from sculpturemyra.com.' });
+
+  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  if (overLimit(ip || 'unknown')) {
+    return send(res, 429, { error: 'You\'ve sent a few messages already. Please wait 10 minutes and try again.' });
+  }
+
   const body = typeof req.body === 'object' && req.body ? req.body : {};
 
   // Honeypot: hidden from people, often filled by bots. Pretend success.
@@ -44,7 +92,6 @@ module.exports = async function handler(req, res) {
     return send(res, 503, { error: 'Email is not set up yet.' });
   }
 
-  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
   try {
     if (!(await captchaOk(clean(body['g-recaptcha-response'], 4000), ip))) {
       return send(res, 400, { error: 'Tick "I\'m not a robot" and try again.' });

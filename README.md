@@ -25,4 +25,14 @@ The **Build check** GitHub Action re-runs `scripts/build.py` on every pull reque
 
 `contact.html` posts to `api/contact.js`, a Vercel function that emails the message through Brevo.
 Vercel environment variables: `BREVO_API_KEY` (secret), `EMAIL_FROM` (a sender verified in Brevo),
-`CONTACT_TO` (comma-separated recipients), and optionally `RECAPTCHA_SECRET_KEY` to check the captcha server-side.
+`CONTACT_TO` (comma-separated recipients), and `RECAPTCHA_SECRET_KEY` to check the captcha server-side.
+`RECAPTCHA_SECRET_KEY` is required in production: without it the function accepts posts with no captcha
+and logs an error on every request. Previews and local runs work without it.
+
+The function only accepts posts whose `Origin` (or `Referer`) is sculpturemyra.com, www.sculpturemyra.com
+or the deployment's own `VERCEL_URL`, requires the captcha to have been solved on one of those hosts,
+and allows 5 posts per IP per 10 minutes (best-effort, per warm function instance).
+
+```sh
+npm test   # unit tests for api/contact.js (node:test, no dependencies)
+```

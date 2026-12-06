@@ -6,7 +6,8 @@
   "scripts": {
     "site:images": "python3 scripts/images.py",
     "site:build": "python3 scripts/build.py",
-    "site:serve": "python3 -m http.server 8000"
+    "site:serve": "python3 -m http.server 8000",
+    "test": "node --test test/*.test.js"
   },
   "license": "ISC"
 }
