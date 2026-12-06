@@ -14,10 +14,14 @@ const hostOf = (url) => {
   try { return new URL(url).hostname.toLowerCase(); } catch { return ''; }
 };
 
-// The site's own hostnames, plus this deployment's (VERCEL_URL is a bare host such as "x-abc.vercel.app").
+// The site's own hostnames, plus this deployment's URL and its branch alias (both bare hosts such as
+// "x-abc.vercel.app"), so posts from a preview's branch URL work too.
 function allowedHosts() {
-  const own = process.env.VERCEL_URL ? hostOf(`https://${process.env.VERCEL_URL}`) : '';
-  return own ? [...SITE_HOSTS, own] : SITE_HOSTS;
+  const own = [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]
+    .filter(Boolean)
+    .map((h) => hostOf(`https://${h}`))
+    .filter(Boolean);
+  return [...SITE_HOSTS, ...own];
 }
 
 // Browsers send Origin on every POST; fall back to the Referer's host when it is missing.

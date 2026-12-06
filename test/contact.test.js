@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 
 const MODULE = path.join(__dirname, '..', 'api', 'contact.js');
-const ENV_KEYS = ['BREVO_API_KEY', 'EMAIL_FROM', 'CONTACT_TO', 'RECAPTCHA_SECRET_KEY', 'VERCEL_URL', 'VERCEL_ENV'];
+const ENV_KEYS = ['BREVO_API_KEY', 'EMAIL_FROM', 'CONTACT_TO', 'RECAPTCHA_SECRET_KEY', 'VERCEL_URL', 'VERCEL_BRANCH_URL', 'VERCEL_ENV'];
 const realFetch = globalThis.fetch;
 let savedEnv;
 let calls; // [{ url, init }]
@@ -76,6 +76,14 @@ test('the bare domain and the deployment URL are accepted too', async () => {
     const res = await post(handler, { headers: { origin, 'x-forwarded-for': origin } });
     assert.equal(res.statusCode, 200, origin);
   }
+});
+
+test('the branch preview URL is accepted when VERCEL_BRANCH_URL is set', async () => {
+  process.env.VERCEL_BRANCH_URL = 'sculpture-myra-git-feature-team.vercel.app';
+  siteverify.hostname = 'sculpture-myra-git-feature-team.vercel.app';
+  const res = await post(load(), { headers: { origin: 'https://sculpture-myra-git-feature-team.vercel.app' } });
+  assert.equal(res.statusCode, 200);
+  assert.equal(brevoCalls().length, 1);
 });
 
 test('a foreign Origin gets 403 and no email is sent', async () => {
