@@ -220,8 +220,8 @@
         bad[0].focus();
         return;
       }
-      if (!window.grecaptcha || grecaptcha.getResponse().length === 0) {
-        status.textContent = 'Tick "I\'m not a robot" to send your message.';
+      if (!window.turnstile || !turnstile.getResponse()) {
+        status.textContent = 'Please wait for the security check under the message to finish, then send again.';
         status.className = 'form-status err';
         return;
       }
@@ -246,11 +246,11 @@
           });
         })
         .then(function () {
-          form.reset(); grecaptcha.reset(); syncPiece();
+          form.reset(); if (window.turnstile) turnstile.reset(); syncPiece();
           status.textContent = 'Message sent. You\'ll get a reply by email.';
         })
         .catch(function (err) {
-          if (window.grecaptcha) grecaptcha.reset();
+          if (window.turnstile) turnstile.reset(); // a token works only once
           if (err.retry === false) {
             var el = err.field && form.elements[err.field];
             if (el && el.id && showErr(el, err.message)) { status.textContent = ''; el.focus(); return; }

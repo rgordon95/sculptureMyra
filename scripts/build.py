@@ -442,14 +442,14 @@ def contact_page():
     </div>
     <div class="field"><label for="f-msg">Message</label><textarea id="f-msg" name="msg" rows="6" required></textarea><p class="field-err" id="f-msg-err" hidden></p></div>
     <div class="hp" aria-hidden="true"><label for="f-website">Leave this empty</label><input id="f-website" name="website" tabindex="-1" autocomplete="off"></div>
-    <div class="g-recaptcha" data-sitekey="6LfiwHEUAAAAAMUW375uK9w2Sbr72QZz0OtayF4-"></div>
+    <div class="cf-turnstile" data-sitekey="0x4AAAAAAGhhy0uy5TJoUdzU" data-action="contact"></div>
     <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
     <button class="btn" type="submit">Send message</button>
   </form>
 </section>
 <script type="application/json" id="works-data">{works_json(WORKS)}</script>'''
     return page(r, 'Contact', body, active='contact', canonical='contact.html',
-                scripts='<script src="https://www.google.com/recaptcha/api.js" async defer></script>')
+                scripts='<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>')
 
 
 def not_found_page():

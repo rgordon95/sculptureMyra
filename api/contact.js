@@ -1,6 +1,6 @@
 // Vercel function: receives the contact form and emails it through Brevo's transactional API.
 // Env: BREVO_API_KEY (secret), EMAIL_FROM (a sender verified in Brevo), CONTACT_TO (comma-separated recipients),
-// RECAPTCHA_SECRET_KEY (checks the reCAPTCHA answer server-side; required in production).
+// TURNSTILE_SECRET_KEY (Cloudflare Turnstile secret; checks the widget's token server-side; required in production).
 const BREVO_URL = 'https://api.brevo.com/v3/smtp/email';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const LIMITS = { name: 120, email: 200, phone: 40, piece: 120, price: 80, msg: 5000 };
@@ -46,24 +46,32 @@ function overLimit(ip) {
   return false;
 }
 
+// Cloudflare Turnstile. Each token is valid once and for 5 minutes; siteverify rejects a replayed token.
+const SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 async function captchaOk(token, ip) {
-  const secret = process.env.RECAPTCHA_SECRET_KEY;
+  const secret = process.env.TURNSTILE_SECRET_KEY;
   if (!secret) {
     if (process.env.VERCEL_ENV === 'production') {
-      console.error('contact: RECAPTCHA_SECRET_KEY is not set, so the captcha is not checked server-side');
+      console.error('contact: TURNSTILE_SECRET_KEY is not set, so the bot check is skipped');
     }
-    return true; // not configured: rely on the client-side check, the honeypot and the rate limit
+    return true; // not configured: rely on the honeypot, the Origin check and the rate limit
   }
   if (!token) return false;
-  const r = await fetch('https://www.google.com/recaptcha/api/siteverify', {
+  const params = { secret, response: token };
+  if (ip) params.remoteip = ip;
+  const r = await fetch(SITEVERIFY_URL, {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ secret, response: token, remoteip: ip || '' }),
+    body: new URLSearchParams(params),
     signal: AbortSignal.timeout(8000),
   });
-  const data = await r.json();
-  // A token solved on another site that uses the same key is not good enough.
-  return Boolean(data.success) && allowedHosts().includes(String(data.hostname || '').toLowerCase());
+  const out = await r.json();
+  if (!out.success) {
+    console.warn('contact: turnstile rejected', out['error-codes']);
+    return false;
+  }
+  // A token solved on another site that uses the same widget is not good enough.
+  return allowedHosts().includes(String(out.hostname || '').toLowerCase());
 }
 
 module.exports = async function handler(req, res) {
@@ -97,8 +105,8 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    if (!(await captchaOk(clean(body['g-recaptcha-response'], 4000), ip))) {
-      return send(res, 400, { error: 'Tick "I\'m not a robot" and try again.' });
+    if (!(await captchaOk(clean(body['cf-turnstile-response'], 4000), ip))) {
+      return send(res, 400, { error: 'The security check failed. Please try again.' });
     }
   } catch (err) {
     console.error('contact: captcha check failed', err);
