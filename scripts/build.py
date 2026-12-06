@@ -423,7 +423,7 @@ def contact_page():
     <p>Ask about a sculpture you've seen here, or about commissioning a new piece. You'll get a reply by email.</p>
     <figure class="contact-fig" id="piece-fig" hidden></figure>
   </div>
-  <form class="form" id="contact-form" novalidate>
+  <form class="form" id="contact-form" method="post" action="/api/contact" novalidate>
     <div class="field">
       <label for="f-piece">What is this about?</label>
       <select id="f-piece" name="piece">
@@ -444,6 +444,7 @@ def contact_page():
     <div class="hp" aria-hidden="true"><label for="f-website">Leave this empty</label><input id="f-website" name="website" tabindex="-1" autocomplete="off"></div>
     <div class="g-recaptcha" data-sitekey="6LfiwHEUAAAAAMUW375uK9w2Sbr72QZz0OtayF4-"></div>
     <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+    <noscript><p class="form-status err" id="needs-js">This form needs JavaScript. Please turn it on to send a message.</p></noscript>
     <button class="btn" type="submit">Send message</button>
   </form>
 </section>
