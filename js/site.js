@@ -175,7 +175,14 @@
         fig.hidden = false;
       } else { fig.hidden = true; fig.innerHTML = ''; }
     };
-    var piece = new URLSearchParams(location.search).get('piece');
+    var params = new URLSearchParams(location.search);
+    // The form was submitted before this script ran, so /api/contact sent it back unsent (see api/contact.js).
+    if (params.get('status') === 'needs-js') {
+      status.textContent = 'Your message wasn\'t sent because the page hadn\'t finished loading. Please send it again.';
+      status.className = 'form-status err';
+      history.replaceState(null, '', location.pathname);
+    }
+    var piece = params.get('piece');
     if (piece && sel.querySelector('option[value="' + CSS.escape(piece) + '"]')) sel.value = piece;
     sel.addEventListener('change', syncPiece);
     syncPiece();

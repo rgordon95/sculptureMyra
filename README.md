@@ -33,6 +33,11 @@ The function only accepts posts whose `Origin` (or `Referer`) is sculpturemyra.c
 or the deployment's own `VERCEL_URL`, requires the captcha to have been solved on one of those hosts,
 and allows 5 posts per IP per 10 minutes (best-effort, per warm function instance).
 
+The page's script posts JSON. If the form is submitted without the script (JavaScript off, or a click
+before `site.js` has loaded), the browser posts it to `/api/contact` as a normal form. The function then
+emails nothing and answers `303` to `/contact.html?status=needs-js`, so the visitor's details never land
+in a URL. The page explains that the form needs JavaScript.
+
 ```sh
 npm test   # unit tests for api/contact.js (node:test, no dependencies)
 ```

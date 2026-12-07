@@ -8,6 +8,9 @@ const SITE_HOSTS = ['sculpturemyra.com', 'www.sculpturemyra.com'];
 const RATE_MAX = 5; // posts per IP per window
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 
+// Where a plain HTML form post (JavaScript not running) is sent back to. Only a status, never the visitor's details.
+const NEEDS_JS_URL = '/contact.html?status=needs-js#needs-js';
+
 const clean = (v, max) => String(v == null ? '' : v).replace(/\r/g, '').trim().slice(0, max);
 const send = (res, status, body) => res.status(status).json(body);
 const hostOf = (url) => {
@@ -28,6 +31,12 @@ function allowedHosts() {
 function sameSite(headers) {
   const from = headers.origin || headers.referer || '';
   return allowedHosts().includes(hostOf(from));
+}
+
+// The page's script posts JSON. A urlencoded or multipart body means the browser submitted the form itself,
+// so the script (and the captcha widget) never ran.
+function isFormPost(headers) {
+  return /^\s*(application\/x-www-form-urlencoded|multipart\/form-data)\b/i.test(String(headers['content-type'] || ''));
 }
 
 // Best-effort: one Map per warm function instance, so a determined sender spread over cold starts gets through.
@@ -72,6 +81,14 @@ module.exports = async function handler(req, res) {
     return send(res, 405, { error: 'Use POST.' });
   }
   if (!sameSite(req.headers)) return send(res, 403, { error: 'Send the form from sculpturemyra.com.' });
+
+  // A form submitted without JavaScript has no captcha answer, so it is never emailed (and never fails a
+  // captcha check). Send the visitor back to the page, which explains why, with nothing of theirs in the URL.
+  if (isFormPost(req.headers)) {
+    res.setHeader('Location', NEEDS_JS_URL);
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(303).end();
+  }
 
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
   if (overLimit(ip || 'unknown')) {

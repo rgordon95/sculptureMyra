@@ -28,6 +28,7 @@ function post(handler, { headers = {}, body = {} } = {}) {
     setHeader(k, v) { this.headers[k] = v; },
     status(code) { this.statusCode = code; return this; },
     json(b) { this.body = b; return this; },
+    end() { this.ended = true; return this; },
   };
   return handler(req, res).then(() => res);
 }
@@ -189,4 +190,49 @@ test('with no secret outside production, nothing is logged', async () => {
   const res = await post(load());
   assert.equal(res.statusCode, 200);
   assert.equal(error.mock.callCount(), 0);
+});
+
+// A form submitted without JavaScript (card 9F8y78uZ): the browser posts urlencoded fields to /api/contact.
+const FORM = 'application/x-www-form-urlencoded';
+
+test('a form post without JavaScript is sent back to the page with a status only (303), and nothing is emailed', async () => {
+  const res = await post(load(), {
+    headers: { 'content-type': FORM },
+    body: { name: 'Test Person', email: 't@example.com', phone: '555 0100', msg: 'hello there', 'g-recaptcha-response': '' },
+  });
+  assert.equal(res.statusCode, 303);
+  assert.ok(res.ended);
+  const loc = res.headers.Location;
+  assert.equal(loc, '/contact.html?status=needs-js#needs-js');
+  for (const v of ['Test', 'example.com', '555', 'hello']) assert.ok(!loc.includes(v), `${v} leaked into ${loc}`);
+  assert.equal(calls.length, 0, 'no captcha or Brevo call');
+});
+
+test('form posts do not depend on the captcha secret being set', async () => {
+  delete process.env.RECAPTCHA_SECRET_KEY;
+  const handler = load();
+  for (const type of [FORM, `${FORM}; charset=UTF-8`, 'multipart/form-data; boundary=x']) {
+    const res = await post(handler, { headers: { 'content-type': type } });
+    assert.equal(res.statusCode, 303, type);
+  }
+  assert.equal(calls.length, 0);
+});
+
+test('form posts do not use up the rate limit', async () => {
+  const handler = load();
+  for (let i = 0; i < 8; i++) await post(handler, { headers: { 'content-type': FORM } });
+  const res = await post(handler, { headers: { 'content-type': 'application/json' } });
+  assert.equal(res.statusCode, 200);
+});
+
+test('a cross-site form post still gets 403', async () => {
+  const res = await post(load(), { headers: { 'content-type': FORM, origin: 'https://evil.example' } });
+  assert.equal(res.statusCode, 403);
+  assert.equal(res.headers.Location, undefined);
+});
+
+test('the JSON post from the page script is still emailed', async () => {
+  const res = await post(load(), { headers: { 'content-type': 'application/json' } });
+  assert.equal(res.statusCode, 200);
+  assert.equal(brevoCalls().length, 1);
 });
