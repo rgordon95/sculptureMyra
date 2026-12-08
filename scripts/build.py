@@ -92,7 +92,7 @@ def material_phrase(material):
 
 
 def details(w):
-    rows = [('Material', w['material']), ('Dimensions', w['dimensions']), ('Collection', CAT_NAME[w['category']])]
+    rows = [('Material', w['material']), ('Dimensions', dimensions_text(w['dimensions'])), ('Collection', CAT_NAME[w['category']])]
     return '<dl class="facts">' + ''.join(f'<div><dt>{k}</dt><dd>{e(v)}</dd></div>' for k, v in rows if v) + '</dl>'
 
 
@@ -181,7 +181,7 @@ def tile(w, r):
 
 def works_json(works):
     return json.dumps([{'slug': w['slug'], 'title': w['title'], 'material': w['material'],
-                        'dimensions': w['dimensions'], 'cat': CAT_NAME[w['category']],
+                        'dimensions': dimensions_text(w['dimensions']), 'cat': CAT_NAME[w['category']],
                         'pics': [[p['name'], p['w'], p['h']] for p in w['pics']]} for w in works],
                       separators=(',', ':')).replace('</', '<\\/')
 
@@ -230,16 +230,34 @@ def gallery_page(r, preset=''):
     return page(r, title, body, active='works', desc=desc, canonical=canon)
 
 
-def dimensions_ld(dims):
-    """schema.org height/width/depth from an 'H"xW"xD"' string (inches); {} if it isn't exactly that shape."""
+def parse_dimensions(dims):
+    """[height, width, depth] in inches from an 'H"xW"xD"' string; None if it isn't exactly that shape."""
     parts = [x.strip().rstrip('"') for x in dims.split('x')]
     try:
         vals = [float(x) for x in parts]
     except ValueError:
+        return None
+    return vals if len(vals) == 3 else None
+
+
+def num(v):
+    return int(v) if v.is_integer() else v
+
+
+def dimensions_text(dims, unit='in', key=True):
+    """'23 × 7 × 9 in (H × W × D)' from '23"x7"x9"'; the string as typed when it doesn't parse."""
+    vals = parse_dimensions(dims)
+    if vals is None:
+        return dims
+    return ' × '.join(str(num(v)) for v in vals) + f' {unit}' + (' (H × W × D)' if key else '')
+
+
+def dimensions_ld(dims):
+    """schema.org height/width/depth from an 'H"xW"xD"' string (inches); {} if it isn't exactly that shape."""
+    vals = parse_dimensions(dims)
+    if vals is None:
         return {}
-    if len(vals) != 3:
-        return {}
-    q = lambda v: {'@type': 'QuantitativeValue', 'value': int(v) if v.is_integer() else v, 'unitCode': 'INH'}
+    q = lambda v: {'@type': 'QuantitativeValue', 'value': num(v), 'unitCode': 'INH'}
     return dict(zip(['height', 'width', 'depth'], map(q, vals)))
 
 
@@ -302,13 +320,14 @@ def work_page(idx):
   </div>
 </article>
 <section class="more wrap">
-  <h2>More {e(CAT_NAME[w["category"]].lower())}</h2>
+  <h2>More in {e(CAT_NAME[w["category"]].lower())}</h2>
   <div class="justified">{more_html}</div>
 </section>
 {preview_dialog()}
 <script type="application/json" id="works-data">{works_json([w])}</script>'''
-    desc = f'{w["title"]}, {material_phrase(w["material"])} by Myra Lehman' + \
-           (f', {w["dimensions"]}.' if w['dimensions'] else '.')
+    # Only dimensions that parse go in the description: free-text ones carry raw inch and foot marks.
+    dims = parse_dimensions(w['dimensions']) and dimensions_text(w['dimensions'], 'inches', key=False)
+    desc = f'{w["title"]}, {material_phrase(w["material"])} by Myra Lehman' + (f', {dims}.' if dims else '.')
     return page(r, w['title'], body, active='works', desc=desc, canonical=f'works/{w["slug"]}.html',
                 og_pic=p0, extra_head=artwork_ld(w))
 
