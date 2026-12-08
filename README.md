@@ -13,7 +13,7 @@ python3 -m http.server      # preview at http://localhost:8000
 ```
 
 Generated pages: `index.html`, `gallery.html`, `gallery/*.html`, `works/*.html`, `resume.html` (About), `contact.html`.
-Hand-written assets: `css/site.css`, `js/site.js`. Don't edit the generated HTML directly; edit `scripts/build.py`.
+Hand-written assets: `css/site.css`, `js/site.js`. The two web fonts (Marcellus, Hanken Grotesk; SIL OFL, licences beside them) are self-hosted in `fonts/`, which `vercel.json` caches for a year, so a replacement font file needs a new name. Don't edit the generated HTML directly; edit `scripts/build.py`.
 Pages link them as `site.css?v=<content hash>`, and `vercel.json` caches those for a year, so re-run `scripts/build.py` after editing either file.
 
 `dist/` is the output of the old gulp build and is no longer generated.
