@@ -8,7 +8,7 @@ resume.html, contact.html, 404.html, sitemap.xml, robots.txt. Hand-written asset
 To add a sculpture: add an entry to data/sculptures.json (slug, title, category, material,
 dimensions, images = paths to originals under img/), run images.py, then build.py.
 """
-import hashlib, json, os
+import hashlib, json, os, re
 from html import escape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -92,8 +92,9 @@ def material_phrase(material):
 
 
 def details(w):
-    rows = [('Material', w['material']), ('Dimensions', dimensions_text(w['dimensions'])), ('Collection', CAT_NAME[w['category']])]
-    return '<dl class="facts">' + ''.join(f'<div><dt>{k}</dt><dd>{e(v)}</dd></div>' for k, v in rows if v) + '</dl>'
+    rows = [('Material', e(w['material'])), ('Dimensions', dimensions_html(w['dimensions'])),
+            ('Collection', e(CAT_NAME[w['category']]))]
+    return '<dl class="facts">' + ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in rows if v) + '</dl>'
 
 
 def page(r, title, body, *, active='', desc='', og_pic=None, canonical='', extra_head='', scripts=''):
@@ -181,7 +182,8 @@ def tile(w, r):
 
 def works_json(works):
     return json.dumps([{'slug': w['slug'], 'title': w['title'], 'material': w['material'],
-                        'dimensions': dimensions_text(w['dimensions']), 'cat': CAT_NAME[w['category']],
+                        'dimensions': dimensions_text(w['dimensions']), 'dimsSpoken': dimensions_spoken(w['dimensions']),
+                        'cat': CAT_NAME[w['category']],
                         'pics': [[p['name'], p['w'], p['h']] for p in w['pics']]} for w in works],
                       separators=(',', ':')).replace('</', '<\\/')
 
@@ -233,11 +235,10 @@ def gallery_page(r, preset=''):
 def parse_dimensions(dims):
     """[height, width, depth] in inches from an 'H"xW"xD"' string; None if it isn't exactly that shape."""
     parts = [x.strip().rstrip('"') for x in dims.split('x')]
-    try:
-        vals = [float(x) for x in parts]
-    except ValueError:
+    # plain numbers only: float() alone would also take 'nan', 'inf' and '1e3'
+    if len(parts) != 3 or not all(re.fullmatch(r'\d+(\.\d+)?', x) for x in parts):
         return None
-    return vals if len(vals) == 3 else None
+    return [float(x) for x in parts]
 
 
 def num(v):
@@ -250,6 +251,22 @@ def dimensions_text(dims, unit='in', key=True):
     if vals is None:
         return dims
     return ' × '.join(str(num(v)) for v in vals) + f' {unit}' + (' (H × W × D)' if key else '')
+
+
+def dimensions_spoken(dims):
+    """'23 inches high, 7 inches wide, 9 inches deep' for screen readers, which read '×' as 'times'; '' if it doesn't parse."""
+    vals = parse_dimensions(dims)
+    if vals is None:
+        return ''
+    return ', '.join(f'{num(v)} inches {k}' for v, k in zip(vals, ['high', 'wide', 'deep']))
+
+
+def dimensions_html(dims):
+    """The visible '23 × 7 × 9 in (H × W × D)', with the spoken form for screen readers (see site.js too)."""
+    spoken = dimensions_spoken(dims)
+    if not spoken:
+        return e(dims)
+    return f'<span aria-hidden="true">{e(dimensions_text(dims))}</span><span class="sr-only">{e(spoken)}</span>'
 
 
 def dimensions_ld(dims):

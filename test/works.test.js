@@ -21,7 +21,9 @@ test('parsed dimensions show as "H × W × D in" and match the JSON-LD', () => {
     const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
     if (!ld.height) continue;
     const want = `${ld.height.value} × ${ld.width.value} × ${ld.depth.value} in (H × W × D)`;
-    assert.ok(html.includes(`<dt>Dimensions</dt><dd>${want}</dd>`), `${f}: expected ${want}`);
+    const spoken = `${ld.height.value} inches high, ${ld.width.value} inches wide, ${ld.depth.value} inches deep`;
+    assert.ok(html.includes(`<dt>Dimensions</dt><dd><span aria-hidden="true">${want}</span>` +
+      `<span class="sr-only">${spoken}</span></dd>`), `${f}: expected ${want}`);
     assert.ok(html.includes(`, ${ld.height.value} × ${ld.width.value} × ${ld.depth.value} inches.">`), f);
     checked++;
   }

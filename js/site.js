@@ -81,7 +81,12 @@
       vTitle.textContent = w.title;
       vFacts.innerHTML = [['Material', w.material], ['Dimensions', w.dimensions], ['Collection', w.cat]]
         .filter(function (r) { return r[1]; })
-        .map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('');
+        .map(function (r) {
+          // same markup as build.py's dimensions_html(): screen readers get the spoken form, not "23 times 7 times 9"
+          var dd = r[0] === 'Dimensions' && w.dimsSpoken ?
+            '<span aria-hidden="true">' + esc(r[1]) + '</span><span class="sr-only">' + esc(w.dimsSpoken) + '</span>' : esc(r[1]);
+          return '<div><dt>' + r[0] + '</dt><dd>' + dd + '</dd></div>';
+        }).join('');
       vThumbs.innerHTML = w.pics.length < 2 ? '' : w.pics.map(function (p, k) {
         return '<button type="button" data-view="' + k + '" aria-label="Show angle ' + (k + 1) + '">' +
           '<picture><source type="image/webp" srcset="' + src(webp(p[0]), 'sm') + '">' +
