@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 
 const MODULE = path.join(__dirname, '..', 'api', 'contact.js');
-const ENV_KEYS = ['BREVO_API_KEY', 'EMAIL_FROM', 'CONTACT_TO', 'RECAPTCHA_SECRET_KEY', 'VERCEL_URL', 'VERCEL_BRANCH_URL', 'VERCEL_ENV'];
+const ENV_KEYS = ['BREVO_API_KEY', 'EMAIL_FROM', 'CONTACT_TO', 'TURNSTILE_SECRET_KEY', 'VERCEL_URL', 'VERCEL_BRANCH_URL', 'VERCEL_ENV'];
 const realFetch = globalThis.fetch;
 let savedEnv;
 let calls; // [{ url, init }]
@@ -21,7 +21,7 @@ function post(handler, { headers = {}, body = {} } = {}) {
   const req = {
     method: 'POST',
     headers: { origin: 'https://www.sculpturemyra.com', 'x-forwarded-for': '203.0.113.7', ...headers },
-    body: { name: 'Ada', email: 'ada@example.com', msg: 'Hello', 'g-recaptcha-response': 'tok', ...body },
+    body: { name: 'Ada', email: 'ada@example.com', msg: 'Hello', 'cf-turnstile-response': 'tok', ...body },
   };
   const res = {
     statusCode: 0, body: undefined, headers: {},
@@ -40,13 +40,13 @@ beforeEach(() => {
   for (const k of ENV_KEYS) delete process.env[k];
   Object.assign(process.env, {
     BREVO_API_KEY: 'test-brevo-key', EMAIL_FROM: 'site@example.com', CONTACT_TO: 'myra@example.com',
-    RECAPTCHA_SECRET_KEY: 'test-recaptcha-secret', VERCEL_URL: 'sculpture-myra-abc123.vercel.app',
+    TURNSTILE_SECRET_KEY: 'test-turnstile-secret', VERCEL_URL: 'sculpture-myra-abc123.vercel.app',
   });
   calls = [];
   siteverify = { success: true, hostname: 'www.sculpturemyra.com' };
   globalThis.fetch = async (url, init) => {
     calls.push({ url: String(url), init });
-    if (String(url).startsWith('https://www.google.com/recaptcha/')) {
+    if (String(url).startsWith('https://challenges.cloudflare.com/turnstile/')) {
       return { ok: true, json: async () => siteverify };
     }
     return { ok: true, status: 201, text: async () => '{}', json: async () => ({}) };
@@ -170,7 +170,7 @@ test('a failed siteverify is rejected', async () => {
 });
 
 test('with no secret in production, the post is sent but an error is logged each time', async () => {
-  delete process.env.RECAPTCHA_SECRET_KEY;
+  delete process.env.TURNSTILE_SECRET_KEY;
   process.env.VERCEL_ENV = 'production';
   const error = mock.method(console, 'error', () => {});
   const handler = load();
@@ -178,13 +178,13 @@ test('with no secret in production, the post is sent but an error is logged each
     const res = await post(handler);
     assert.equal(res.statusCode, 200);
     assert.equal(error.mock.callCount(), i);
-    assert.match(String(error.mock.calls[i - 1].arguments[0]), /RECAPTCHA_SECRET_KEY/);
+    assert.match(String(error.mock.calls[i - 1].arguments[0]), /TURNSTILE_SECRET_KEY/);
   }
   assert.equal(calls.filter((c) => c.url.startsWith('https://www.google.com/')).length, 0);
 });
 
 test('with no secret outside production, nothing is logged', async () => {
-  delete process.env.RECAPTCHA_SECRET_KEY;
+  delete process.env.TURNSTILE_SECRET_KEY;
   process.env.VERCEL_ENV = 'preview';
   const error = mock.method(console, 'error', () => {});
   const res = await post(load());
@@ -198,7 +198,7 @@ const FORM = 'application/x-www-form-urlencoded';
 test('a form post without JavaScript is sent back to the page with a status only (303), and nothing is emailed', async () => {
   const res = await post(load(), {
     headers: { 'content-type': FORM },
-    body: { name: 'Test Person', email: 't@example.com', phone: '555 0100', msg: 'hello there', 'g-recaptcha-response': '' },
+    body: { name: 'Test Person', email: 't@example.com', phone: '555 0100', msg: 'hello there', 'cf-turnstile-response': '' },
   });
   assert.equal(res.statusCode, 303);
   assert.ok(res.ended);
@@ -209,7 +209,7 @@ test('a form post without JavaScript is sent back to the page with a status only
 });
 
 test('form posts do not depend on the captcha secret being set', async () => {
-  delete process.env.RECAPTCHA_SECRET_KEY;
+  delete process.env.TURNSTILE_SECRET_KEY;
   const handler = load();
   for (const type of [FORM, `${FORM}; charset=UTF-8`, 'multipart/form-data; boundary=x']) {
     const res = await post(handler, { headers: { 'content-type': type } });
