@@ -124,9 +124,7 @@ def page(r, title, body, *, active='', desc='', og_pic=None, canonical='', extra
 <meta property="og:image:width" content="{round(og_pic['w'] * scale)}">
 <meta property="og:image:height" content="{round(og_pic['h'] * scale)}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Marcellus&display=swap" rel="stylesheet">
+<link rel="preload" href="{r}fonts/marcellus-latin-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{r}{CSS}">
 <link rel="apple-touch-icon" sizes="180x180" href="{r}apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="{r}favicon-32x32.png">
