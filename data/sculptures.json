@@ -119,7 +119,7 @@
     "title": "Entre Nous",
     "category": "stone",
     "material": "Alabaster",
-    "dimensions": "23\"x7x9\"",
+    "dimensions": "23\"x7\"x9\"",
     "images": [
       "img/stone/entreNous1.jpg",
       "img/stone/entreNous2.jpg",
@@ -132,7 +132,7 @@
     "title": "Eye To Eye",
     "category": "stone",
     "material": "Alabaster",
-    "dimensions": "23\"x7x9\"",
+    "dimensions": "23\"x7\"x9\"",
     "images": [
       "img/stone/eyetoeye1.jpg",
       "img/stone/eyetoeye2.jpg"
@@ -218,7 +218,7 @@
     "title": "Legacy",
     "category": "stone",
     "material": "Alabaster",
-    "dimensions": "20\"x7x8\"",
+    "dimensions": "20\"x7\"x8\"",
     "images": [
       "img/stone/legacy1.jpg",
       "img/stone/legacy2.jpg",
@@ -240,7 +240,7 @@
     "title": "Luna Landing",
     "category": "stone",
     "material": "Limestone & Wood",
-    "dimensions": "23\"x6.5x7\"",
+    "dimensions": "23\"x6.5\"x7\"",
     "images": [
       "img/stone/lunarlanding1.jpg",
       "img/stone/lunarlanding2.jpg",
@@ -252,7 +252,7 @@
     "title": "My Bluestone",
     "category": "stone",
     "material": "Marble",
-    "dimensions": "18\"x7x6\"",
+    "dimensions": "18\"x7\"x6\"",
     "images": [
       "img/stone/myBluestone1.jpg",
       "img/stone/myBluestone2.jpg",
@@ -298,7 +298,7 @@
     "title": "Pink Lady",
     "category": "stone",
     "material": "Alabaster",
-    "dimensions": "16\"x10x5\"",
+    "dimensions": "16\"x10\"x5\"",
     "images": [
       "img/stone/pinkLady1.jpg",
       "img/stone/pinkLady2.jpg",
@@ -346,7 +346,7 @@
     "title": "Sail Away",
     "category": "stone",
     "material": "Alaska Soapstone",
-    "dimensions": "31\"x12x5\"",
+    "dimensions": "31\"x12\"x5\"",
     "images": [
       "img/stone/sailaway1.jpg",
       "img/stone/sailaway2.jpg"
@@ -384,7 +384,7 @@
     "title": "Study in White",
     "category": "stone",
     "material": "Alabaster",
-    "dimensions": "28\"x10.5x9\"",
+    "dimensions": "28\"x10.5\"x9\"",
     "images": [
       "img/stone/studyinwhite1.jpg",
       "img/stone/studyinwhite2.jpg"
@@ -408,7 +408,7 @@
     "title": "Torso I",
     "category": "stone",
     "material": "Alaska Soapstone",
-    "dimensions": "31\"x12x5\"",
+    "dimensions": "31\"x12\"x5\"",
     "images": [
       "img/stone/torsoI1.jpg",
       "img/stone/torsoI2.jpg"
@@ -429,7 +429,7 @@
     "title": "Trio",
     "category": "stone",
     "material": "Steatite",
-    "dimensions": "27\"x10x9\"",
+    "dimensions": "27\"x10\"x9\"",
     "images": [
       "img/stone/trio1.jpg",
       "img/stone/trio2.jpg"
@@ -473,7 +473,7 @@
     "title": "Younger Than Springtime",
     "category": "stone",
     "material": "Marble",
-    "dimensions": "17.5\"x4x5\"",
+    "dimensions": "17.5\"x4\"x5\"",
     "images": [
       "img/stone/youngerThanSpringtime1.jpg",
       "img/stone/youngerThanSpringtime2.jpg",
@@ -528,7 +528,7 @@
   },
   {
     "slug": "inner-core",
-    "title": "Inner core",
+    "title": "Inner Core",
     "category": "wood",
     "material": "Cherry Wood",
     "dimensions": "26\"x16\"x12\"",
