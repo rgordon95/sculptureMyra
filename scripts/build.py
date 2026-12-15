@@ -167,13 +167,14 @@ def page(r, title, body, *, active='', desc='', og_pic=None, canonical='', extra
 '''
 
 
-def tile(w, r):
-    """A grid tile. The caption names the piece, so the photo is decorative (alt="") and the link reads it once."""
+def tile(w, r, eager=False, priority=False):
+    """A grid tile. The caption names the piece, so the photo is decorative (alt="") and the link reads it once.
+    eager/priority: for the first tiles of a page whose largest image (LCP) is in the grid."""
     p = w['pics'][0]
     ar = p['w'] / p['h']
     return (f'<a class="tile" href="{r}works/{w["slug"]}.html" data-slug="{w["slug"]}" '
             f'style="--ar:{ar:.4f}">'
-            f'<span class="tile-img">{img(w, r=r, sizes="(max-width: 700px) 100vw, 33vw", alt="")}</span>'
+            f'<span class="tile-img">{img(w, r=r, sizes="(max-width: 700px) 100vw, 33vw", alt="", loading="eager" if eager else "lazy", priority=priority)}</span>'
             f'<span class="tile-cap"><span class="t">{e(w["title"])}</span>'
             f'<span class="m">{e(w["material"])}</span></span></a>')
 
@@ -205,6 +206,9 @@ def preview_dialog():
 </dialog>'''
 
 
+EAGER_TILES = 3  # tiles at the top of each gallery page that load eagerly instead of lazily
+
+
 def gallery_page(r, preset=''):
     counts = {c: sum(1 for w in WORKS if w['category'] == c) for c, _ in CATS}
     chips = [('', 'All', len(WORKS))] + [(c, n, counts[c]) for c, n in CATS]
@@ -214,7 +218,8 @@ def gallery_page(r, preset=''):
         filt += (f'<a class="chip" href="{r}{"gallery/" + c + ".html" if c else "gallery.html"}"'
                  f'{" aria-current=page" if c == preset else ""}>{n} <span>{k}</span></a>')
     works = [w for w in WORKS if not preset or w['category'] == preset]
-    tiles = ''.join(tile(w, r) for w in works)
+    # The first tile is the LCP on these pages, so the first row loads eagerly instead of after layout.
+    tiles = ''.join(tile(w, r, eager=i < EAGER_TILES, priority=i == 0) for i, w in enumerate(works))
     noun, materials = CAT_COPY[preset]
     body = f'''<section class="page-intro wrap">
   <h1>Works</h1>
