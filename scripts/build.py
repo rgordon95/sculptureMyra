@@ -9,6 +9,7 @@ To add a sculpture: add an entry to data/sculptures.json (slug, title, category,
 dimensions, images = paths to originals under img/), run images.py, then build.py.
 """
 import hashlib, json, os, re
+from collections import Counter
 from html import escape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -36,6 +37,7 @@ for w in WORKS:
         m = IMGS[name]
         w['pics'].append({'name': name, 'w': m['w'], 'h': m['h']})
 BY_SLUG = {w['slug']: w for w in WORKS}
+TITLE_COUNT = Counter(w['title'] for w in WORKS)
 # Fallback social image for pages without their own: the hero's first photo.
 DEFAULT_OG_PIC = BY_SLUG[HERO]['pics'][0]
 
@@ -231,7 +233,7 @@ def gallery_page(r, preset=''):
 <script type="application/json" id="works-data">{works_json(works)}</script>'''
     title = 'Works' if not preset else f'{CAT_NAME[preset]} sculpture'
     canon = 'gallery.html' if not preset else f'gallery/{preset}.html'
-    desc = '' if not preset else f'{number_words(len(works))} {noun} by Myra Lehman of Rye, New York, in {materials}.'
+    desc = f'{number_words(len(works))} {noun} by Myra Lehman of Rye, New York, in {materials}.'
     return page(r, title, body, active='works', desc=desc, canonical=canon)
 
 
@@ -348,7 +350,9 @@ def work_page(idx):
     # Only dimensions that parse go in the description: free-text ones carry raw inch and foot marks.
     dims = parse_dimensions(w['dimensions']) and dimensions_text(w['dimensions'], 'inches', key=False)
     desc = f'{w["title"]}, {material_phrase(w["material"])} by Myra Lehman' + (f', {dims}.' if dims else '.')
-    return page(r, w['title'], body, active='works', desc=desc, canonical=f'works/{w["slug"]}.html',
+    # Two works can share a title (Caduceus in alabaster and in bronze); the material tells their <title>s apart.
+    title = f'{w["title"]}, {w["material"].lower()}' if TITLE_COUNT[w['title']] > 1 else w['title']
+    return page(r, title, body, active='works', desc=desc, canonical=f'works/{w["slug"]}.html',
                 og_pic=p0, extra_head=artwork_ld(w))
 
 
@@ -449,7 +453,9 @@ def about_page():
     <thead><tr><th scope="col">Year</th><th scope="col">Award</th><th scope="col">Exhibition</th></tr></thead>
     <tbody>{rows}</tbody></table>
 </section>'''
-    return page(r, 'About', body, active='about', canonical='resume.html')
+    desc = ('Sculptor Myra Lehman studied in Pietrasanta and Carrara, Italy, and has won sculpture prizes from the '
+            'Greenwich Art Society, Rye Art Center and Bedford Art Show.')
+    return page(r, 'About', body, active='about', desc=desc, canonical='resume.html')
 
 
 def contact_page():
@@ -488,7 +494,8 @@ def contact_page():
   </form>
 </section>
 <script type="application/json" id="works-data">{works_json(WORKS)}</script>'''
-    return page(r, 'Contact', body, active='contact', canonical='contact.html',
+    desc = "Ask Myra Lehman about a sculpture on this site, or about commissioning a new piece. You'll get a reply by email."
+    return page(r, 'Contact', body, active='contact', desc=desc, canonical='contact.html',
                 scripts='<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>')
 
 

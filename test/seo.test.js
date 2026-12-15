@@ -36,3 +36,20 @@ test('every sitemap <loc> and the robots.txt Sitemap line use the www host', () 
   for (const l of locs) assert.ok(l.startsWith(WWW), l);
   assert.match(read('robots.txt'), /^Sitemap: https:\/\/www\.sculpturemyra\.com\/sitemap\.xml$/m);
 });
+
+test('no two indexable pages share a <title> or a meta description', () => {
+  const seen = { title: new Map(), desc: new Map() };
+  let indexable = 0;
+  for (const f of html) {
+    const src = read(f);
+    if (/<meta name="robots" content="[^"]*noindex/.test(src)) continue;
+    indexable++;
+    const vals = { title: src.match(/<title>([^<]*)<\/title>/)[1], desc: src.match(/<meta name="description" content="([^"]*)">/)[1] };
+    for (const k of ['title', 'desc']) {
+      assert.ok(vals[k], `${f}: empty ${k}`);
+      assert.ok(!seen[k].has(vals[k]), `${f} and ${seen[k].get(vals[k])} share the ${k} "${vals[k]}"`);
+      seen[k].set(vals[k], f);
+    }
+  }
+  assert.ok(indexable > 60);
+});
