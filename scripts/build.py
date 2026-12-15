@@ -208,7 +208,9 @@ def preview_dialog():
 </dialog>'''
 
 
-EAGER_TILES = 3  # tiles at the top of each gallery page that load eagerly instead of lazily
+# Tiles at the top of each gallery page that load eagerly instead of lazily. The LCP is tile 1 on phones but
+# tile 2 on tablets and desktops (it sits beside tile 1 there), so both load eagerly; a third only competes for bandwidth.
+EAGER_TILES = 2
 
 
 def gallery_page(r, preset=''):
@@ -220,7 +222,7 @@ def gallery_page(r, preset=''):
         filt += (f'<a class="chip" href="{r}{"gallery/" + c + ".html" if c else "gallery.html"}"'
                  f'{" aria-current=page" if c == preset else ""}>{n} <span>{k}</span></a>')
     works = [w for w in WORKS if not preset or w['category'] == preset]
-    # The first tile is the LCP on these pages, so the first row loads eagerly instead of after layout.
+    # The LCP is one of the first tiles on these pages, so they load eagerly instead of after layout.
     tiles = ''.join(tile(w, r, eager=i < EAGER_TILES, priority=i == 0) for i, w in enumerate(works))
     noun, materials = CAT_COPY[preset]
     body = f'''<section class="page-intro wrap">
