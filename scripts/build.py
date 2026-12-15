@@ -455,8 +455,9 @@ def about_page():
     <thead><tr><th scope="col">Year</th><th scope="col">Award</th><th scope="col">Exhibition</th></tr></thead>
     <tbody>{rows}</tbody></table>
 </section>'''
-    desc = ('Sculptor Myra Lehman studied in Pietrasanta and Carrara, Italy, and has won sculpture prizes from the '
-            'Greenwich Art Society, Rye Art Center and Bedford Art Show.')
+    # From the bio above: she worked at a studio in Pietrasanta (1991) and studied in Carrara (2001).
+    desc = ('Sculptor Myra Lehman worked in Pietrasanta and studied in Carrara, Italy, and has won sculpture prizes '
+            'from the Greenwich Art Society, Rye Art Center and Bedford Art Show.')
     return page(r, 'About', body, active='about', desc=desc, canonical='resume.html')
 
 
