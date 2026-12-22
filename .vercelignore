@@ -1,0 +1,21 @@
+# Files Vercel should not upload. The site has no build step on Vercel (no "build"
+# script, framework "Other"): it serves the committed files and deploys api/ as
+# functions, so nothing below is needed at deploy time. Run scripts/build.py locally
+# and commit its output; the Build check workflow verifies that on every PR.
+# vercel.json and api/ must keep deploying, so never list them here.
+
+# Build tooling, its inputs, tests and CI config
+/scripts
+/data
+/test
+/.github
+/package.json
+/README.md
+/.whitesource
+/.gitignore
+/.vercelignore
+
+# Original full-size photos; pages only use the web copies in img/web/
+/img/stone
+/img/wood
+/img/Other
