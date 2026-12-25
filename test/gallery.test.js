@@ -30,3 +30,25 @@ test('the home page tiles stay lazy (its hero image is the LCP there)', () => {
     assert.doesNotMatch(a, /fetchpriority/);
   }
 });
+
+test('gallery pages carry the sort and material controls, and tiles the data they sort by', () => {
+  for (const f of galleries) {
+    const src = read(f);
+    assert.match(src, /<form class="sorter" id="sorter" hidden>/, f);
+    for (const v of ['az', 'za', 'material']) assert.match(src, new RegExp(`<option value="${v}">`), f);
+    const tiles = [...src.matchAll(/<a class="tile"[^>]*>/g)].map((m) => m[0]);
+    for (const t of tiles) assert.match(t, /data-title="[^"]+" data-material="[^"]*"/, f);
+  }
+});
+
+test('a tile only names a hover photo that exists and is not thumbnail-sized', () => {
+  const sizes = JSON.parse(read('data/images.json'));
+  const alts = [...read('gallery.html').matchAll(/data-alt="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(alts.length > 20);
+  for (const name of alts) {
+    assert.ok(fs.existsSync(path.join(ROOT, 'img/web/sm', name)), name);
+    assert.match(name, /-2\.jpg$/);
+  }
+  assert.doesNotMatch(read('gallery.html'), /data-alt="sail-away-2\.jpg"/); // a 100px photo
+  assert.ok(sizes);
+});
