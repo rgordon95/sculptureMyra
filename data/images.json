@@ -364,6 +364,11 @@
   "src": "img/stone/entreNous4.jpg",
   "w": 3031
  },
+ "entre-nous-5.jpg": {
+  "h": 4032,
+  "src": "img/stone/entreNous5.jpg",
+  "w": 3024
+ },
  "eye-to-eye-1.jpg": {
   "h": 4032,
   "src": "img/stone/eyetoeye1.jpg",
@@ -963,6 +968,16 @@
   "h": 457,
   "src": "img/wood/totemIV4.jpg",
   "w": 300
+ },
+ "translucence-1.jpg": {
+  "h": 4032,
+  "src": "img/stone/translucence1.jpg",
+  "w": 3024
+ },
+ "translucence-2.jpg": {
+  "h": 4032,
+  "src": "img/stone/translucence2.jpg",
+  "w": 3024
  },
  "tree-heaven-1.jpg": {
   "h": 4032,

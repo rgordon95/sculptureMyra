@@ -138,7 +138,8 @@
       "img/stone/entreNous1.jpg",
       "img/stone/entreNous2.jpg",
       "img/stone/entrenous3.jpg",
-      "img/stone/entreNous4.jpg"
+      "img/stone/entreNous4.jpg",
+      "img/stone/entreNous5.jpg"
     ]
   },
   {
@@ -531,6 +532,17 @@
       "img/stone/youngerThanSpringtime2.jpg",
       "img/stone/youngerthanspringtime3.jpg",
       "img/stone/youngerThanSpringtime4.jpg"
+    ]
+  },
+  {
+    "slug": "translucence",
+    "title": "Translucence",
+    "category": "stone",
+    "material": "Orange Alabaster",
+    "dimensions": "",
+    "images": [
+      "img/stone/translucence1.jpg",
+      "img/stone/translucence2.jpg"
     ]
   },
   {
