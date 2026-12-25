@@ -745,31 +745,26 @@
   "w": 100
  },
  "rage-1.jpg": {
-  "h": 152,
-  "src": "img/stone/rage1.jpg",
-  "w": 100
- },
- "rage-2.jpg": {
   "h": 3332,
   "src": "img/stone/rage2.jpg",
   "w": 1354
  },
- "rage-3.jpg": {
+ "rage-2.jpg": {
   "h": 3408,
   "src": "img/stone/rage3.jpg",
   "w": 1291
  },
- "rage-4.jpg": {
+ "rage-3.jpg": {
   "h": 3316,
   "src": "img/stone/rage4.jpg",
   "w": 1501
  },
- "rage-5.jpg": {
+ "rage-4.jpg": {
   "h": 3181,
   "src": "img/stone/rage5.jpg",
   "w": 1355
  },
- "rage-6.jpg": {
+ "rage-5.jpg": {
   "h": 3338,
   "src": "img/stone/rage6.jpg",
   "w": 1277
