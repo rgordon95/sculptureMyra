@@ -64,6 +64,36 @@
   "src": "img/stone/comedyTragedy4.jpg",
   "w": 2704
  },
+ "athena-s-parthenon-5.jpg": {
+  "h": 3024,
+  "src": "img/stone/athenasParthenonFront.jpg",
+  "w": 4032
+ },
+ "back-to-back-1.jpg": {
+  "h": 3577,
+  "src": "img/wood/youthfulTwins1.jpg",
+  "w": 2212
+ },
+ "back-to-back-2.jpg": {
+  "h": 3641,
+  "src": "img/wood/youthfulTwins2.jpg",
+  "w": 1863
+ },
+ "back-to-back-3.jpg": {
+  "h": 3672,
+  "src": "img/wood/youthfulTwins3.jpg",
+  "w": 2193
+ },
+ "back-to-back-4.jpg": {
+  "h": 3637,
+  "src": "img/wood/youthfulTwins4.jpg",
+  "w": 2259
+ },
+ "back-to-back-5.jpg": {
+  "h": 3264,
+  "src": "img/wood/backToBack5.jpg",
+  "w": 2448
+ },
  "birds-condo-1.jpg": {
   "h": 150,
   "src": "img/wood/birdscondo1.jpg",
@@ -249,6 +279,11 @@
   "src": "img/Other/egyptianCat4.jpg",
   "w": 1979
  },
+ "egyptian-cat-5.jpg": {
+  "h": 2592,
+  "src": "img/Other/egyptianCat5.jpg",
+  "w": 1936
+ },
  "el-toro-1.jpg": {
   "h": 3199,
   "src": "img/stone/elToro1.jpg",
@@ -320,29 +355,34 @@
   "w": 2508
  },
  "entre-nous-3.jpg": {
-  "h": 480,
+  "h": 3264,
   "src": "img/stone/entrenous3.jpg",
-  "w": 241
+  "w": 2448
  },
  "entre-nous-4.jpg": {
   "h": 3557,
   "src": "img/stone/entreNous4.jpg",
   "w": 3031
  },
+ "entre-nous-5.jpg": {
+  "h": 4032,
+  "src": "img/stone/entreNous5.jpg",
+  "w": 3024
+ },
  "eye-to-eye-1.jpg": {
-  "h": 150,
+  "h": 4032,
   "src": "img/stone/eyetoeye1.jpg",
-  "w": 100
+  "w": 3024
  },
  "eye-to-eye-2.jpg": {
-  "h": 152,
+  "h": 4032,
   "src": "img/stone/eyetoeye2.jpg",
-  "w": 100
+  "w": 3024
  },
  "family-1.jpg": {
-  "h": 101,
+  "h": 2761,
   "src": "img/stone/family1.jpg",
-  "w": 150
+  "w": 2932
  },
  "flying-1.jpg": {
   "h": 3269,
@@ -565,9 +605,9 @@
   "w": 2229
  },
  "luna-landing-1.jpg": {
-  "h": 152,
+  "h": 4032,
   "src": "img/stone/lunarlanding1.jpg",
-  "w": 100
+  "w": 2164
  },
  "luna-landing-2.jpg": {
   "h": 152,
@@ -598,6 +638,16 @@
   "h": 3575,
   "src": "img/wood/lunaPersona4.jpg",
   "w": 1028
+ },
+ "maple-torso-1.jpg": {
+  "h": 4032,
+  "src": "img/wood/mapleTorso1.jpg",
+  "w": 3024
+ },
+ "maple-torso-2.jpg": {
+  "h": 4032,
+  "src": "img/wood/mapleTorso2.jpg",
+  "w": 3024
  },
  "mr-who-1.jpg": {
   "h": 3392,
@@ -665,9 +715,9 @@
   "w": 3295
  },
  "orbits-1.jpg": {
-  "h": 102,
+  "h": 3024,
   "src": "img/stone/orbits1.jpg",
-  "w": 153
+  "w": 4032
  },
  "pietrasanta-1.jpg": {
   "h": 1469,
@@ -700,31 +750,26 @@
   "w": 100
  },
  "rage-1.jpg": {
-  "h": 152,
-  "src": "img/stone/rage1.jpg",
-  "w": 100
- },
- "rage-2.jpg": {
   "h": 3332,
   "src": "img/stone/rage2.jpg",
   "w": 1354
  },
- "rage-3.jpg": {
+ "rage-2.jpg": {
   "h": 3408,
   "src": "img/stone/rage3.jpg",
   "w": 1291
  },
- "rage-4.jpg": {
+ "rage-3.jpg": {
   "h": 3316,
   "src": "img/stone/rage4.jpg",
   "w": 1501
  },
- "rage-5.jpg": {
+ "rage-4.jpg": {
   "h": 3181,
   "src": "img/stone/rage5.jpg",
   "w": 1355
  },
- "rage-6.jpg": {
+ "rage-5.jpg": {
   "h": 3338,
   "src": "img/stone/rage6.jpg",
   "w": 1277
@@ -735,13 +780,13 @@
   "w": 100
  },
  "sail-away-1.jpg": {
-  "h": 152,
-  "src": "img/stone/sailaway1.jpg",
-  "w": 100
+  "h": 4032,
+  "src": "img/stone/sailaway2.jpg",
+  "w": 3024
  },
  "sail-away-2.jpg": {
   "h": 152,
-  "src": "img/stone/sailaway2.jpg",
+  "src": "img/stone/sailaway1.jpg",
   "w": 100
  },
  "seeress-1.jpg": {
@@ -810,9 +855,9 @@
   "w": 147
  },
  "she-and-he-1.jpg": {
-  "h": 1023,
+  "h": 4032,
   "src": "img/Other/sheAndHeConcrete1.jpg",
-  "w": 1536
+  "w": 3024
  },
  "study-in-white-1.jpg": {
   "h": 152,
@@ -850,14 +895,14 @@
   "w": 2720
  },
  "three-no-evil-1.jpg": {
-  "h": 152,
+  "h": 4032,
   "src": "img/wood/threenoevil1.jpg",
-  "w": 100
+  "w": 2168
  },
  "three-no-evil-2.jpg": {
-  "h": 152,
+  "h": 4032,
   "src": "img/wood/threenoevil2.jpg",
-  "w": 100
+  "w": 3024
  },
  "torso-i-1.jpg": {
   "h": 100,
@@ -924,6 +969,16 @@
   "src": "img/wood/totemIV4.jpg",
   "w": 300
  },
+ "translucence-1.jpg": {
+  "h": 4032,
+  "src": "img/stone/translucence1.jpg",
+  "w": 3024
+ },
+ "translucence-2.jpg": {
+  "h": 4032,
+  "src": "img/stone/translucence2.jpg",
+  "w": 3024
+ },
  "tree-heaven-1.jpg": {
   "h": 4032,
   "src": "img/wood/treeHeaven1.jpg",
@@ -945,14 +1000,14 @@
   "w": 3024
  },
  "trio-1.jpg": {
-  "h": 152,
+  "h": 3875,
   "src": "img/stone/trio1.jpg",
-  "w": 100
+  "w": 2083
  },
  "trio-2.jpg": {
-  "h": 152,
+  "h": 4032,
   "src": "img/stone/trio2.jpg",
-  "w": 100
+  "w": 1963
  },
  "union-1.jpg": {
   "h": 3186,
@@ -980,9 +1035,9 @@
   "w": 102
  },
  "whither-thou-goest-1.jpg": {
-  "h": 152,
+  "h": 4032,
   "src": "img/stone/whitherthougoest1.jpg",
-  "w": 100
+  "w": 3024
  },
  "younger-than-springtime-1.jpg": {
   "h": 3602,
@@ -1003,25 +1058,5 @@
   "h": 3653,
   "src": "img/stone/youngerThanSpringtime4.jpg",
   "w": 2513
- },
- "youthful-twins-1.jpg": {
-  "h": 3577,
-  "src": "img/wood/youthfulTwins1.jpg",
-  "w": 2212
- },
- "youthful-twins-2.jpg": {
-  "h": 3641,
-  "src": "img/wood/youthfulTwins2.jpg",
-  "w": 1863
- },
- "youthful-twins-3.jpg": {
-  "h": 3672,
-  "src": "img/wood/youthfulTwins3.jpg",
-  "w": 2193
- },
- "youthful-twins-4.jpg": {
-  "h": 3637,
-  "src": "img/wood/youthfulTwins4.jpg",
-  "w": 2259
  }
 }

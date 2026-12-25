@@ -58,7 +58,8 @@
       "img/stone/comedyTragedy1.jpg",
       "img/stone/comedyTragedy2.jpg",
       "img/stone/comedyTragedy3.jpg",
-      "img/stone/comedyTragedy4.jpg"
+      "img/stone/comedyTragedy4.jpg",
+      "img/stone/athenasParthenonFront.jpg"
     ]
   },
   {
@@ -137,7 +138,8 @@
       "img/stone/entreNous1.jpg",
       "img/stone/entreNous2.jpg",
       "img/stone/entrenous3.jpg",
-      "img/stone/entreNous4.jpg"
+      "img/stone/entreNous4.jpg",
+      "img/stone/entreNous5.jpg"
     ]
   },
   {
@@ -375,7 +377,6 @@
     "material": "Alabaster & Teak",
     "dimensions": "28\"x10\"x8\"",
     "images": [
-      "img/stone/rage1.jpg",
       "img/stone/rage2.jpg",
       "img/stone/rage3.jpg",
       "img/stone/rage4.jpg",
@@ -400,8 +401,8 @@
     "material": "Alaska Soapstone",
     "dimensions": "31\"x12\"x5\"",
     "images": [
-      "img/stone/sailaway1.jpg",
-      "img/stone/sailaway2.jpg"
+      "img/stone/sailaway2.jpg",
+      "img/stone/sailaway1.jpg"
     ]
   },
   {
@@ -531,6 +532,17 @@
       "img/stone/youngerThanSpringtime2.jpg",
       "img/stone/youngerthanspringtime3.jpg",
       "img/stone/youngerThanSpringtime4.jpg"
+    ]
+  },
+  {
+    "slug": "translucence",
+    "title": "Translucence",
+    "category": "stone",
+    "material": "Orange Alabaster",
+    "dimensions": "",
+    "images": [
+      "img/stone/translucence1.jpg",
+      "img/stone/translucence2.jpg"
     ]
   },
   {
@@ -686,6 +698,17 @@
     ]
   },
   {
+    "slug": "maple-torso",
+    "title": "Maple Torso",
+    "category": "wood",
+    "material": "Maple",
+    "dimensions": "",
+    "images": [
+      "img/wood/mapleTorso1.jpg",
+      "img/wood/mapleTorso2.jpg"
+    ]
+  },
+  {
     "slug": "total-woman",
     "title": "Total Woman",
     "category": "wood",
@@ -723,8 +746,8 @@
     ]
   },
   {
-    "slug": "youthful-twins",
-    "title": "Youthful Twins",
+    "slug": "back-to-back",
+    "title": "Back to Back",
     "category": "wood",
     "material": "Teak Wood",
     "dimensions": "21\"x6\"x4\"",
@@ -732,7 +755,8 @@
       "img/wood/youthfulTwins1.jpg",
       "img/wood/youthfulTwins2.jpg",
       "img/wood/youthfulTwins3.jpg",
-      "img/wood/youthfulTwins4.jpg"
+      "img/wood/youthfulTwins4.jpg",
+      "img/wood/backToBack5.jpg"
     ]
   },
   {
@@ -785,7 +809,8 @@
       "img/Other/egyptianCat1.jpg",
       "img/Other/egyptianCat2.jpg",
       "img/Other/egyptianCat3.jpg",
-      "img/Other/egyptianCat4.jpg"
+      "img/Other/egyptianCat4.jpg",
+      "img/Other/egyptianCat5.jpg"
     ]
   },
   {
