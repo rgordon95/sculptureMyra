@@ -320,9 +320,9 @@
   "w": 2508
  },
  "entre-nous-3.jpg": {
-  "h": 480,
+  "h": 3264,
   "src": "img/stone/entrenous3.jpg",
-  "w": 241
+  "w": 2448
  },
  "entre-nous-4.jpg": {
   "h": 3557,
@@ -330,19 +330,19 @@
   "w": 3031
  },
  "eye-to-eye-1.jpg": {
-  "h": 150,
+  "h": 4032,
   "src": "img/stone/eyetoeye1.jpg",
-  "w": 100
+  "w": 3024
  },
  "eye-to-eye-2.jpg": {
-  "h": 152,
+  "h": 4032,
   "src": "img/stone/eyetoeye2.jpg",
-  "w": 100
+  "w": 3024
  },
  "family-1.jpg": {
-  "h": 101,
+  "h": 2761,
   "src": "img/stone/family1.jpg",
-  "w": 150
+  "w": 2932
  },
  "flying-1.jpg": {
   "h": 3269,
@@ -565,9 +565,9 @@
   "w": 2229
  },
  "luna-landing-1.jpg": {
-  "h": 152,
+  "h": 4032,
   "src": "img/stone/lunarlanding1.jpg",
-  "w": 100
+  "w": 2164
  },
  "luna-landing-2.jpg": {
   "h": 152,
@@ -665,9 +665,9 @@
   "w": 3295
  },
  "orbits-1.jpg": {
-  "h": 102,
+  "h": 3024,
   "src": "img/stone/orbits1.jpg",
-  "w": 153
+  "w": 4032
  },
  "pietrasanta-1.jpg": {
   "h": 1469,
@@ -810,9 +810,9 @@
   "w": 147
  },
  "she-and-he-1.jpg": {
-  "h": 1023,
+  "h": 4032,
   "src": "img/Other/sheAndHeConcrete1.jpg",
-  "w": 1536
+  "w": 3024
  },
  "study-in-white-1.jpg": {
   "h": 152,
@@ -850,14 +850,14 @@
   "w": 2720
  },
  "three-no-evil-1.jpg": {
-  "h": 152,
+  "h": 4032,
   "src": "img/wood/threenoevil1.jpg",
-  "w": 100
+  "w": 2168
  },
  "three-no-evil-2.jpg": {
-  "h": 152,
+  "h": 4032,
   "src": "img/wood/threenoevil2.jpg",
-  "w": 100
+  "w": 3024
  },
  "torso-i-1.jpg": {
   "h": 100,
@@ -945,14 +945,14 @@
   "w": 3024
  },
  "trio-1.jpg": {
-  "h": 152,
+  "h": 3875,
   "src": "img/stone/trio1.jpg",
-  "w": 100
+  "w": 2083
  },
  "trio-2.jpg": {
-  "h": 152,
+  "h": 4032,
   "src": "img/stone/trio2.jpg",
-  "w": 100
+  "w": 1963
  },
  "union-1.jpg": {
   "h": 3186,
@@ -980,9 +980,9 @@
   "w": 102
  },
  "whither-thou-goest-1.jpg": {
-  "h": 152,
+  "h": 4032,
   "src": "img/stone/whitherthougoest1.jpg",
-  "w": 100
+  "w": 3024
  },
  "younger-than-springtime-1.jpg": {
   "h": 3602,
