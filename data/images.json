@@ -164,6 +164,26 @@
   "src": "img/Other/clayFamily4.jpg",
   "w": 3213
  },
+ "connection-1.jpg": {
+  "h": 4032,
+  "src": "img/stone/connection1.jpg",
+  "w": 3024
+ },
+ "connection-2.jpg": {
+  "h": 4032,
+  "src": "img/stone/connection2.jpg",
+  "w": 3024
+ },
+ "connection-3.jpg": {
+  "h": 4032,
+  "src": "img/stone/connection3.jpg",
+  "w": 3024
+ },
+ "connection-4.jpg": {
+  "h": 4032,
+  "src": "img/stone/connection4.jpg",
+  "w": 3024
+ },
  "cubic-i-1.jpg": {
   "h": 2929,
   "src": "img/stone/cubicI1.jpg",
@@ -414,6 +434,26 @@
   "src": "img/stone/heartOfTheMatter4.jpg",
   "w": 2001
  },
+ "heritage-1.jpg": {
+  "h": 4032,
+  "src": "img/stone/heritage1.jpg",
+  "w": 3024
+ },
+ "heritage-2.jpg": {
+  "h": 4032,
+  "src": "img/stone/heritage2.jpg",
+  "w": 3024
+ },
+ "heritage-3.jpg": {
+  "h": 4032,
+  "src": "img/stone/heritage3.jpg",
+  "w": 3024
+ },
+ "heritage-4.jpg": {
+  "h": 4032,
+  "src": "img/stone/heritage4.jpg",
+  "w": 3024
+ },
  "inner-core-1.jpg": {
   "h": 152,
   "src": "img/wood/innercore1.jpg",
@@ -423,6 +463,46 @@
   "h": 152,
   "src": "img/wood/innercore2.jpg",
   "w": 100
+ },
+ "inner-souls-1.jpg": {
+  "h": 4032,
+  "src": "img/stone/innerSouls1.jpg",
+  "w": 3024
+ },
+ "inner-souls-2.jpg": {
+  "h": 4032,
+  "src": "img/stone/innerSouls2.jpg",
+  "w": 3024
+ },
+ "inner-souls-3.jpg": {
+  "h": 4032,
+  "src": "img/stone/innerSouls3.jpg",
+  "w": 3024
+ },
+ "inner-souls-4.jpg": {
+  "h": 4032,
+  "src": "img/stone/innerSouls4.jpg",
+  "w": 3024
+ },
+ "intimacy-1.jpg": {
+  "h": 4032,
+  "src": "img/stone/intimacy1.jpg",
+  "w": 3024
+ },
+ "intimacy-2.jpg": {
+  "h": 4032,
+  "src": "img/stone/intimacy2.jpg",
+  "w": 3024
+ },
+ "intimacy-3.jpg": {
+  "h": 4032,
+  "src": "img/stone/intimacy3.jpg",
+  "w": 3024
+ },
+ "intimacy-4.jpg": {
+  "h": 4032,
+  "src": "img/stone/intimacy4.jpg",
+  "w": 3024
  },
  "lapis-1.jpg": {
   "h": 3584,
@@ -843,6 +923,26 @@
   "h": 457,
   "src": "img/wood/totemIV4.jpg",
   "w": 300
+ },
+ "tree-heaven-1.jpg": {
+  "h": 4032,
+  "src": "img/wood/treeHeaven1.jpg",
+  "w": 3024
+ },
+ "tree-heaven-2.jpg": {
+  "h": 4032,
+  "src": "img/wood/treeHeaven2.jpg",
+  "w": 3024
+ },
+ "tree-heaven-3.jpg": {
+  "h": 4032,
+  "src": "img/wood/treeHeaven3.jpg",
+  "w": 3024
+ },
+ "tree-heaven-4.jpg": {
+  "h": 4032,
+  "src": "img/wood/treeHeaven4.jpg",
+  "w": 3024
  },
  "trio-1.jpg": {
   "h": 152,
