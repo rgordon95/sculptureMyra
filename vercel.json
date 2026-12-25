@@ -1,5 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/works/youthful-twins.html", "destination": "/works/back-to-back.html", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(.*)",
