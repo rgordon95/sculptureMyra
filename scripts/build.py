@@ -174,7 +174,11 @@ def tile(w, r, eager=False, priority=False):
     eager/priority: for the first tiles of a page whose largest image (LCP) is in the grid."""
     p = w['pics'][0]
     ar = p['w'] / p['h']
+    # Second photo, shown on hover by js/site.js (fetched only then). Thumbnail-sized ones would look blurry, so skip them.
+    alt = w['pics'][1] if len(w['pics']) > 1 and max(w['pics'][1]['w'], w['pics'][1]['h']) >= MIN_HOVER_EDGE else None
+    hover = f' data-alt="{alt["name"]}"' if alt else ''
     return (f'<a class="tile" href="{r}works/{w["slug"]}.html" data-slug="{w["slug"]}" '
+            f'data-title="{e(w["title"])}" data-material="{e(w["material"])}"{hover} '
             f'style="--ar:{ar:.4f}">'
             f'<span class="tile-img">{img(w, r=r, sizes="(max-width: 700px) 100vw, 33vw", alt="", loading="eager" if eager else "lazy", priority=priority)}</span>'
             f'<span class="tile-cap"><span class="t">{e(w["title"])}</span>'
@@ -208,6 +212,22 @@ def preview_dialog():
 </dialog>'''
 
 
+# A second photo is only used as a tile's hover image when its long edge is at least this many pixels.
+MIN_HOVER_EDGE = 600
+
+def sort_controls(works):
+    """Sort and material controls for a gallery page; js/site.js reorders and hides the tiles in #grid.
+    Hidden until the script runs, so the page still reads fine without JavaScript."""
+    mats = Counter(w['material'] for w in works if w['material'])
+    opts = ''.join(f'<option value="{e(m)}">{e(m)} ({k})</option>' for m, k in sorted(mats.items()))
+    return (f'<form class="sorter" id="sorter" hidden>'
+            f'<label>Sort <select id="sort-by"><option value="">Featured</option>'
+            f'<option value="az">Title A–Z</option><option value="za">Title Z–A</option>'
+            f'<option value="material">Material</option></select></label>'
+            f'<label>Material <select id="filter-material"><option value="">All materials</option>{opts}</select></label>'
+            f'<p class="sorter-count" id="sorter-count" aria-live="polite"></p></form>')
+
+
 # Tiles at the top of each gallery page that load eagerly instead of lazily. The LCP is tile 1 on phones but
 # tile 2 on tablets and desktops (it sits beside tile 1 there), so both load eagerly; a third only competes for bandwidth.
 EAGER_TILES = 2
@@ -228,7 +248,8 @@ def gallery_page(r, preset=''):
     body = f'''<section class="page-intro wrap">
   <h1>Works</h1>
   <p>{number_words(len(works))} {noun} in {materials}. Select any piece for a closer look.</p>
-  <nav class="filters" aria-label="Filter by material">{filt}</nav>
+  <nav class="filters" aria-label="Filter by collection">{filt}</nav>
+  {sort_controls(works)}
 </section>
 <section class="justified wrap" id="grid">{tiles}</section>
 {preview_dialog()}
@@ -369,7 +390,7 @@ def index_page():
   <div class="hero-text wrap">
     <h1>Myra Lehman</h1>
     <div class="hero-side">
-      <p>Sculpture in stone, wood and bronze, carved in Rye, New York for more than thirty years.</p>
+      <p>Sculpture in stone, wood and bronze, carved in Rye, New York for more than 45 years.</p>
       <p class="hero-caption">Shown: <a href="works/{h["slug"]}.html">{e(h["title"])}</a>, {e(h["material"].lower())}</p>
     </div>
   </div>
@@ -438,7 +459,7 @@ def about_page():
   <div class="about-text">
     <h1>About Myra</h1>
     <div class="prose">
-      <p>A lifelong artist, Myra Lehman has been making sculpture for more than thirty years. She works in many materials: alabaster, marble, limestone and soapstone, hardwoods from black walnut to Hawaiian koa, and bronze and clay.</p>
+      <p>A lifelong artist, Myra Lehman has been making sculpture for more than 45 years. She works in many materials: alabaster, marble, limestone and soapstone, hardwoods from black walnut to Hawaiian koa, and bronze and clay.</p>
       <p>She studied with Ron Mineo, Sebastiano Mineo and Ira Chaffee at the Art Life Studio, and with Carla Rae Johnson at the County Center. In 1991 she worked at the Barsanti Studio in Pietrasanta, Italy, and returned to study in Carrara in September 2001.</p>
       <p>In 1989 she had a one-person show at the Rye Free Reading Room. Her work was shown at the Mari Gallery in Mamaroneck in 1993, and at Our World Gallery in Stamford, Connecticut, with two painters in May 2001. Her sculptures are in private collections in New York, New Jersey, Connecticut, Ohio, Maryland, Virginia, California and the Netherlands.</p>
       <p>Her work is inspired by travel to museums here and abroad. She follows her ideas toward minimalist abstraction, with attention to line and negative space. The themes are visualizations of mental processes and an expression of the characteristics of the materials.</p>

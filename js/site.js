@@ -34,6 +34,61 @@
     return (w.material ? w.title + ', ' + w.material : w.title) + (view ? ' (angle ' + (view + 1) + ')' : '');
   };
 
+  /* ---------- Tiles: second photo on hover ----------
+     Only for devices that hover. The photo is fetched on the first hover, so pages load no extra images. */
+  if (window.matchMedia && window.matchMedia('(hover: hover)').matches) {
+    document.addEventListener('pointerover', function (ev) {
+      var t = ev.target.closest && ev.target.closest('.tile[data-alt]');
+      if (!t || t.dataset.altLoaded) return;
+      t.dataset.altLoaded = '1';
+      var first = t.querySelector('.tile-img img');
+      var alt = warmPic();
+      alt.className = 'tile-alt';
+      alt.alt = '';
+      alt.addEventListener('load', function () { alt.classList.add('ready'); });
+      t.querySelector('.tile-img').appendChild(alt.parentNode);
+      setPic(alt, t.dataset.alt, first.sizes);
+      alt.src = src(t.dataset.alt, 'sm');
+    });
+  }
+
+  /* ---------- Gallery: sort by title or material, filter by material ---------- */
+  var sorter = document.getElementById('sorter');
+  var grid = document.getElementById('grid');
+  if (sorter && grid) {
+    var sortBy = document.getElementById('sort-by');
+    var byMaterial = document.getElementById('filter-material');
+    var sortCount = document.getElementById('sorter-count');
+    var tiles = Array.prototype.slice.call(grid.querySelectorAll('.tile'));
+    var cmp = function (a, b) { return a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' }); };
+    var apply = function () {
+      var mode = sortBy.value;
+      var mat = byMaterial.value;
+      var list = tiles.slice(); // tiles keeps the built ("Featured") order
+      if (mode === 'az' || mode === 'za') {
+        list.sort(function (a, b) { return cmp(a.dataset.title, b.dataset.title) * (mode === 'za' ? -1 : 1); });
+      } else if (mode === 'material') {
+        list.sort(function (a, b) { // works with no material listed go last
+          var ma = a.dataset.material, mb = b.dataset.material;
+          if (!ma !== !mb) return ma ? -1 : 1;
+          return cmp(ma, mb) || cmp(a.dataset.title, b.dataset.title);
+        });
+      }
+      var shown = 0;
+      list.forEach(function (t) {
+        t.hidden = !!mat && t.dataset.material !== mat;
+        if (!t.hidden) shown++;
+        grid.appendChild(t);
+      });
+      sortCount.textContent = mat ? 'Showing ' + shown + ' of ' + tiles.length : '';
+    };
+    sortBy.addEventListener('change', apply);
+    byMaterial.addEventListener('change', apply);
+    sorter.addEventListener('submit', function (ev) { ev.preventDefault(); });
+    sorter.hidden = false;
+    if (sortBy.value || byMaterial.value) apply(); // the browser restored a choice (back button)
+  }
+
   /* ---------- Viewer (quick preview + zoom) ----------
      Arrows, arrow keys and swipes step through the angles of the open sculpture only. */
   var viewer = document.getElementById('viewer');
