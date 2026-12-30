@@ -13,7 +13,7 @@ from collections import Counter
 from html import escape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE_URL = 'https://www.sculpturemyra.com/'  # the host Vercel serves; the bare domain 307-redirects here
+SITE_URL = 'https://www.sculpturemyra.com/'  # the host Vercel serves; the bare domain 308-redirects here
 WORKS = json.load(open(os.path.join(ROOT, 'data', 'sculptures.json'), encoding='utf-8'))
 IMGS = json.load(open(os.path.join(ROOT, 'data', 'images.json'), encoding='utf-8'))
 
