@@ -460,7 +460,7 @@ def about_page():
     <h1>About Myra</h1>
     <div class="prose">
       <p>A lifelong artist, Myra Lehman has been making sculpture for more than 45 years. She works in many materials: alabaster, marble, limestone and soapstone, hardwoods from black walnut to Hawaiian koa, and bronze and clay.</p>
-      <p>She studied with Ron Mineo, Sebastiano Mineo and Ira Chaffee at the Art Life Studio, and with Carla Rae Johnson at the County Center. In 1991 she worked at the Barsanti Studio in Pietrasanta, Italy, and returned to study in Carrara in September 2001.</p>
+      <p>She studied with Ron Mineo, Sebastiano Mineo and Ira Chaffee at the Art Life Studio, and with Carla Rae Johnson at the County Center. In 1991 she studied at the Barsanti Studio in Pietrasanta, Italy, and she returned in September 2001 to study in Carrara.</p>
       <p>In 1989 she had a one-person show at the Rye Free Reading Room. Her work was shown at the Mari Gallery in Mamaroneck in 1993, and at Our World Gallery in Stamford, Connecticut, with two painters in May 2001. Her sculptures are in private collections in New York, New Jersey, Connecticut, Ohio, Maryland, Virginia, California and the Netherlands.</p>
       <p>Her work is inspired by travel to museums here and abroad. She follows her ideas toward minimalist abstraction, with attention to line and negative space. The themes are visualizations of mental processes and an expression of the characteristics of the materials.</p>
     </div>
@@ -476,8 +476,8 @@ def about_page():
     <thead><tr><th scope="col">Year</th><th scope="col">Award</th><th scope="col">Exhibition</th></tr></thead>
     <tbody>{rows}</tbody></table>
 </section>'''
-    # From the bio above: she worked at a studio in Pietrasanta (1991) and studied in Carrara (2001).
-    desc = ('Sculptor Myra Lehman worked in Pietrasanta and studied in Carrara, Italy, and has won sculpture prizes '
+    # From the bio above: she studied in Pietrasanta (1991) and in Carrara (2001).
+    desc = ('Sculptor Myra Lehman studied in Pietrasanta and Carrara, Italy, and has won sculpture prizes '
             'from the Greenwich Art Society, Rye Art Center and Bedford Art Show.')
     return page(r, 'About', body, active='about', desc=desc, canonical='resume.html')
 
