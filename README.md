@@ -42,3 +42,8 @@ in a URL. The page explains that the form needs JavaScript.
 ```sh
 npm test   # unit tests for api/contact.js (node:test, no dependencies)
 ```
+
+## Rights
+
+All rights reserved. The sculptures, photos, text and code in this repository are not open source, and nothing here gives permission to copy, change or sell them.
+The exception is the two fonts in `fonts/`, which keep their own SIL Open Font License 1.1 (`fonts/OFL-Marcellus.txt` and `fonts/OFL-HankenGrotesk.txt`).

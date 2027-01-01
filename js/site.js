@@ -86,7 +86,10 @@
     byMaterial.addEventListener('change', apply);
     sorter.addEventListener('submit', function (ev) { ev.preventDefault(); });
     sorter.hidden = false;
-    if (sortBy.value || byMaterial.value) apply(); // the browser restored a choice (back button)
+    // On Back or Forward the browser can restore the menus after this script runs, but before pageshow.
+    window.addEventListener('pageshow', function () {
+      if (sortBy.value || byMaterial.value) apply();
+    });
   }
 
   /* ---------- Viewer (quick preview + zoom) ----------
