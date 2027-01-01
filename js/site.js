@@ -97,16 +97,26 @@
   var viewer = document.getElementById('viewer');
   var state = { w: null, view: 0 };
   var wrap = function (i, n) { return (i + n) % n; };
+  /* One finger, mostly sideways, at normal zoom. Pinching, panning a zoomed page and scrolling are left alone. */
   var onSwipe = function (el, fn) {
-    var x = null;
-    el.addEventListener('touchstart', function (ev) { x = ev.touches[0].clientX; }, { passive: true });
+    var start = null;
+    // On document, because the second finger of a pinch can land outside el. It ends the swipe.
+    document.addEventListener('touchstart', function (ev) {
+      start = ev.touches.length === 1 && el.contains(ev.target) ? ev.touches[0] : null;
+    }, { passive: true });
+    el.addEventListener('touchcancel', function () { start = null; });
     el.addEventListener('touchend', function (ev) {
-      if (x === null) return;
-      var dx = ev.changedTouches[0].clientX - x;
-      if (Math.abs(dx) > 50) fn(dx < 0 ? 1 : -1);
-      x = null;
+      if (!start) return;
+      var end = ev.changedTouches[0];
+      var dx = end.clientX - start.clientX;
+      var dy = end.clientY - start.clientY;
+      start = null;
+      if (window.visualViewport && window.visualViewport.scale > 1.01) return; // 1.01: pinching out can stop just above 1
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) fn(dx < 0 ? 1 : -1);
     });
   };
+  /* Alt+Left is the browser's Back, and other combinations are its shortcuts too. */
+  var hasModifier = function (ev) { return ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey; };
   if (viewer) {
     var vImg = document.getElementById('viewer-img');
     var vTitle = document.getElementById('viewer-title');
@@ -170,6 +180,7 @@
       else if (ev.target.classList.contains('viewer-stage')) viewer.close();
     });
     viewer.addEventListener('keydown', function (ev) {
+      if (hasModifier(ev)) return;
       if (ev.key === 'ArrowRight') { ev.preventDefault(); step(1); }
       if (ev.key === 'ArrowLeft') { ev.preventDefault(); step(-1); }
     });
@@ -211,7 +222,7 @@
       if (w.pics.length > 1) {
         onSwipe(zoom, function (d) { show(current + d); });
         document.addEventListener('keydown', function (ev) {
-          if (viewer.open || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+          if (hasModifier(ev) || viewer.open || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
           if (ev.key === 'ArrowRight') show(current + 1);
           if (ev.key === 'ArrowLeft') show(current - 1);
         });
