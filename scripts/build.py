@@ -6,7 +6,8 @@ Usage:  python3 scripts/images.py   # only when photos are added or changed
 Generates: index.html, gallery.html, gallery/{stone,wood,other}.html, works/<slug>.html,
 resume.html, contact.html, 404.html, sitemap.xml, robots.txt. Hand-written assets live in css/site.css and js/site.js.
 To add a sculpture: add an entry to data/sculptures.json (slug, title, category, material,
-dimensions, images = paths to originals under img/), run images.py, then build.py.
+dimensions, images = paths to originals under img/), run images.py, then build.py. If it has two materials, or
+belongs with others in the gallery's Material menu, add its material to MATERIAL_GROUPS too.
 """
 import hashlib, json, os, re
 from collections import Counter
@@ -24,6 +25,18 @@ CAT_COPY = {'': ('sculptures', 'alabaster, marble, soapstone, hardwoods and bron
             'stone': ('stone sculptures', 'alabaster, marble, soapstone and limestone'),
             'wood': ('wood sculptures', 'black walnut, teak, cherry, applewood and other hardwoods'),
             'other': ('sculptures', 'bronze, clay, ceramic and concrete')}
+# The gallery's Material menu: the choices a material is listed under, when that isn't just its own name.
+# Captions and work pages always show the material as it is in sculptures.json.
+STEATITE = 'Steatite'  # steatite is another name for soapstone: set this to 'Soapstone' to list them together
+MATERIAL_GROUPS = {'Alabaster & Teak': ['Alabaster', 'Teak'],
+                   'Alaska Soapstone': ['Soapstone'],
+                   'Cherry Wood': ['Cherry'],
+                   'Cypress/Steatite': ['Cypress', STEATITE],
+                   'Limestone & Wood': ['Limestone'],
+                   'Orange Alabaster': ['Alabaster'],
+                   'SW Soapstone': ['Soapstone'],
+                   'Steatite': [STEATITE],
+                   'Teak Wood': ['Teak']}
 HERO = 'flying'
 SITE_NAME = 'Myra Lehman, sculptor'
 ARTIST = 'Myra Lehman'
@@ -169,6 +182,11 @@ def page(r, title, body, *, active='', desc='', og_pic=None, canonical='', extra
 '''
 
 
+def material_groups(w):
+    """The choices in the gallery's Material menu that include this piece."""
+    return MATERIAL_GROUPS.get(w['material'], [w['material']] if w['material'] else [])
+
+
 def tile(w, r, eager=False, priority=False):
     """A grid tile. The caption names the piece, so the photo is decorative (alt="") and the link reads it once.
     eager/priority: for the first tiles of a page whose largest image (LCP) is in the grid."""
@@ -178,7 +196,7 @@ def tile(w, r, eager=False, priority=False):
     alt = w['pics'][1] if len(w['pics']) > 1 and max(w['pics'][1]['w'], w['pics'][1]['h']) >= MIN_HOVER_EDGE else None
     hover = f' data-alt="{alt["name"]}"' if alt else ''
     return (f'<a class="tile" href="{r}works/{w["slug"]}.html" data-slug="{w["slug"]}" '
-            f'data-title="{e(w["title"])}" data-material="{e(w["material"])}"{hover} '
+            f'data-title="{e(w["title"])}" data-material="{e(w["material"])}" data-groups="{e("|".join(material_groups(w)))}"{hover} '
             f'style="--ar:{ar:.4f}">'
             f'<span class="tile-img">{img(w, r=r, sizes="(max-width: 700px) 100vw, 33vw", alt="", loading="eager" if eager else "lazy", priority=priority)}</span>'
             f'<span class="tile-cap"><span class="t">{e(w["title"])}</span>'
@@ -218,7 +236,7 @@ MIN_HOVER_EDGE = 600
 def sort_controls(works):
     """Sort and material controls for a gallery page; js/site.js reorders and hides the tiles in #grid.
     Hidden until the script runs, so the page still reads fine without JavaScript."""
-    mats = Counter(w['material'] for w in works if w['material'])
+    mats = Counter(g for w in works for g in material_groups(w))
     opts = ''.join(f'<option value="{e(m)}">{e(m)} ({k})</option>' for m, k in sorted(mats.items()))
     return (f'<form class="sorter" id="sorter" hidden>'
             f'<label>Sort <select id="sort-by"><option value="">Featured</option>'

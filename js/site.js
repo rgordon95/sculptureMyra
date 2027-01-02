@@ -76,7 +76,7 @@
       }
       var shown = 0;
       list.forEach(function (t) {
-        t.hidden = !!mat && t.dataset.material !== mat;
+        t.hidden = !!mat && t.dataset.groups.split('|').indexOf(mat) < 0;
         if (!t.hidden) shown++;
         grid.appendChild(t);
       });
