@@ -41,6 +41,38 @@ test('gallery pages carry the sort and material controls, and tiles the data the
   }
 });
 
+// The same match js/site.js makes: a tile shows when any of its groups is the chosen one.
+const inGroup = (src, group) => [...src.matchAll(/<a class="tile"[^>]*>/g)].map((m) => m[0])
+  .filter((t) => t.match(/data-groups="([^"]*)"/)[1].split('|').includes(group))
+  .map((t) => t.match(/data-title="([^"]+)"/)[1]);
+const menu = (src) => [...src.match(/<select id="filter-material">(.*?)<\/select>/)[1]
+  .matchAll(/<option value="([^"]+)">(.*?) \((\d+)\)<\/option>/g)].map((m) => ({ value: m[1], label: m[2], count: Number(m[3]) }));
+
+test('the material menu lists each material once, with the number of tiles it shows', () => {
+  for (const f of galleries) {
+    const src = read(f);
+    const choices = menu(src);
+    assert.ok(choices.length >= 4, f);
+    assert.equal(new Set(choices.map((c) => c.value)).size, choices.length, f);
+    for (const c of choices) {
+      assert.equal(c.label, c.value, f);
+      assert.doesNotMatch(c.value, /&|\//, `${f}: give "${c.value}" its groups in MATERIAL_GROUPS in scripts/build.py`);
+      assert.equal(inGroup(src, c.value).length, c.count, `${f} ${c.value}`);
+    }
+  }
+});
+
+test('a piece with two materials shows under both, and variants of a material show together', () => {
+  const src = read('gallery.html');
+  assert.equal(inGroup(src, 'Alabaster').length, 23);
+  for (const t of ['Rage', 'Translucence']) assert.ok(inGroup(src, 'Alabaster').includes(t), t);
+  assert.ok(inGroup(src, 'Teak').includes('Rage'));
+  assert.ok(inGroup(src, 'Limestone').includes('Luna Landing'));
+  assert.deepEqual(inGroup(src, 'Cherry').sort(), ['Emergence', 'Inner Core', 'Total Woman']);
+  // The caption keeps the exact material.
+  assert.match(src, /<span class="t">Rage<\/span><span class="m">Alabaster &amp; Teak<\/span>/);
+});
+
 test('a tile only names a hover photo that exists and is not thumbnail-sized', () => {
   const sizes = JSON.parse(read('data/images.json'));
   const alts = [...read('gallery.html').matchAll(/data-alt="([^"]+)"/g)].map((m) => m[1]);
